@@ -126,7 +126,7 @@ O código inteiro está nesta página, para quem quiser conferir.
 
 A [política da GGG para programas de terceiros](https://www.pathofexile.com/developer/docs) diz que a tela e a área de transferência só podem ser lidas **uma vez por tecla apertada**. A partir da versão 1.1.0, é assim que o Olho de Gato funciona: Ctrl+C, Ctrl+Shift+E e Ctrl+Shift+Q fazem uma leitura cada, segurar a tecla conta como um aperto só, e ele não lê a tela sozinho em nenhum momento.
 
-As buscas salvas colam um texto na caixa de procurar, que só destaca itens na sua tela. Outros programas conhecidos do jogo fazem do mesmo jeito, mas a GGG não publicou uma resposta específica sobre isso.
+A mesma política diz que um macro tem que ser acionado por você, ter uma função só e fazer uma ação só no jogo. As buscas salvas (1.4.0) foram feitas assim: um clique seu cola um texto na caixa de procurar, que só destaca itens na sua tela. Outros programas conhecidos do jogo fazem do mesmo jeito, mas a GGG não publicou uma resposta sobre este caso. O programa vem sem nenhuma busca salva: só usa quem quiser.
 
 A versão 1.0 lia a tela várias vezes seguidas, o que não seguia essa regra. **Se você ainda usa a 1.0, atualize.**
 

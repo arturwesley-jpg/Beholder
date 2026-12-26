@@ -24,7 +24,7 @@ const ICONE = path.join(RAIZ, 'icone', 'olho.png');
 const lugares = require('./lugar');
 const LARGURA = 410;
 const PAGINA = 'https://github.com/lbfpalmieri/olho-de-gato/releases/latest';
-const TERMOS = 1; // versão dos termos de uso (TERMOS.md). Mudou o texto pra valer? Some 1: todo mundo vê e aceita de novo
+const TERMOS = 2; // versão dos termos de uso (TERMOS.md). Mudou o texto pra valer? Some 1: todo mundo vê e aceita de novo
 const TERMOS_EM = 'https://github.com/lbfpalmieri/olho-de-gato/blob/main/TERMOS.md';
 const GERADOR = 'https://poe2.re/waystone'; // site da comunidade que monta o texto da busca
 const VERSOES = 'https://api.github.com/repos/lbfpalmieri/olho-de-gato/releases/latest';
@@ -1242,7 +1242,7 @@ function iniciar() {
   function verTermos() {
     if (!semAceite() || trancado) return;
     if (termosWin && !termosWin.isDestroyed()) { mostrarCartao(termosWin); return; }
-    termosWin = abrirCartao({ pagina: 'termos.html', titulo: 'Olho de Gato: termos de uso', larg: 640, alt: 662, aoFechar: (w) => { if (termosWin === w) termosWin = null; } });
+    termosWin = abrirCartao({ pagina: 'termos.html', titulo: 'Olho de Gato: termos de uso', larg: 640, alt: 750, aoFechar: (w) => { if (termosWin === w) termosWin = null; } });
   }
   function fecharTermos() { if (termosWin && !termosWin.isDestroyed()) termosWin.destroy(); termosWin = null; }
   function aceitarTermos() {

@@ -125,7 +125,7 @@ function desenharCaixa() {
   aj.filtros.forEach((f, i) => {
     const liga = a.ativos[i];
     const min = minDe(f, a.pct);
-    const val = f.v == null ? '<em>tem o mod</em>' : `<em>${num(f.v)} <u>›</u> <strong>${num(min)}</strong></em>`;
+    const val = f.v == null ? `<em>${f.tipo !== 'base' ? 'tem o mod' : liga ? '' : 'qualquer uma'}</em>` : `<em>${num(f.v)} <u>›</u> <strong>${num(min)}</strong></em>`;
     h += `<div class="aj-mod${liga ? '' : ' off'}" data-mod="${i}"><span class="aj-caixa"></span><span class="aj-txt">${esc(f.texto)}</span>${val}</div>`;
   });
   h += '</div>';

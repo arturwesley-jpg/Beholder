@@ -288,8 +288,16 @@ function criar(opcoes = {}) {
   }
 
   // valor em divine -> texto curto ("1,2 div", "37 ex", "0,4 ex")
+  // moeda = a que a pessoa escolheu no menu do olho; null = automática (divine a partir de 1, exalted abaixo)
+  const MOEDAS = ['divine', 'chaos', 'exalted'];
+  let moeda = MOEDAS.includes(opcoes.moeda) ? opcoes.moeda : null;
   function txt(div) {
     if (div == null || !isFinite(div)) return '?';
+    if (moeda) {
+      const v = moeda === 'divine' ? div : div * taxas[moeda];
+      const casas = v >= 10 ? 0 : v >= 1 ? 1 : v >= 0.1 ? 2 : v >= 0.01 ? 3 : 4; // coisa barata em divine: 0,003 div
+      return `${num(v > 0 ? Math.max(v, 0.0001) : 0, casas)} ${MOEDA[moeda]}`;
+    }
     const ex = div * taxas.exalted;
     if (div >= 1) return `${num(div, div >= 10 ? 0 : 1)} div`;
     if (ex >= 10) return `${num(ex, 0)} ex`;
@@ -497,6 +505,12 @@ function criar(opcoes = {}) {
     const ehFenda = /Wombgift$/.test(base || '');
     const comNivel = (ehBase || ehFenda) && !!item.nivelItem;
     if (comNivel) filtros.push({ tipo: 'ilvl', chave: 'ilvl', texto: 'Nível do item', v: item.nivelItem });
+    // a base de item mágico ou raro é um filtro que liga e desliga (pedido dos comentários, 26/12). Arma e armadura já vêm
+    // com ela desligada: quem compra olha o DPS, a defesa e os mods, e a busca vai em todas as bases do mesmo tipo.
+    // Anel, amuleto e cinto vêm com ela ligada, porque o que a base dá sozinha não entra nos outros filtros.
+    if (base && /^(Magic|Rare)$/.test(item.raridade) && /^(weapon|armour|accessory)/.test(cat || '')) {
+      filtros.push({ tipo: 'base', texto: `Só a base ${item.baseTela || base}`, v: null, padrao: /^accessory/.test(cat) || !filtros.length });
+    }
     const prep = { ref: proxRef++, item, base, cat, filtros, nMods: mods.length, ehBase, comNivel };
     guardados.set(prep.ref, prep);
     if (guardados.size > 30) guardados.delete(guardados.keys().next().value);
@@ -521,9 +535,14 @@ function criar(opcoes = {}) {
     const query = { status: { option: todos ? 'available' : 'securable' }, stats, filters: {} };
     const misc = {};
     if (item.raridade === 'Unique' && item.nome && item.nome !== item.base) query.name = item.nome;
-    if (base) query.type = base;
+    const iBase = prep.filtros.findIndex((f) => f.tipo === 'base');
+    const comBase = !!base && (iBase < 0 || !!(estados[iBase] && estados[iBase].ativo));
+    if (comBase) query.type = base;
     const tipo = {};
-    if (!base && cat) tipo.category = { option: cat };
+    if (!comBase && cat) {
+      tipo.category = { option: cat };
+      if (/^(Magic|Rare)$/.test(item.raridade)) tipo.rarity = { option: 'nonunique' }; // sem a base, os únicos do mesmo tipo entrariam no meio
+    }
     if (prep.ehBase) tipo.rarity = { option: 'normal' }; // item base: só normais (o raro/mágico da mesma base é outro preço)
     if (Object.keys(tipo).length) query.filters.type_filters = { filters: tipo };
     const eq = {};
@@ -578,7 +597,7 @@ function criar(opcoes = {}) {
     for (let tentativa = 0; tentativa < 2; tentativa++) {
       const f = [0.9, 0.8][tentativa];
       const precisa = tentativa === 0 ? null : Math.max(1, n - (n >= 5 ? 2 : 1));
-      const estados = prep.filtros.map((x) => (x.tipo === 'ilvl' ? { ativo: true, min: x.v }
+      const estados = prep.filtros.map((x) => (x.tipo === 'base' ? { ativo: x.padrao, min: null } : x.tipo === 'ilvl' ? { ativo: true, min: x.v }
         : { ativo: true, min: x.tipo === 'eq' ? Math.floor(x.v * f) : arred(x.v == null ? null : x.v * f) }));
       r = await executar(prep, estados, precisa, tentativa > 0);
       r.tentativa = tentativa;
@@ -604,8 +623,8 @@ function criar(opcoes = {}) {
       const auto = await executar(prep, estados, null);
       return auto.total ? auto : executar(prep, estados, null, true);
     }, aviso);
-    const ligados = estados.filter((e) => e.ativo).length;
-    r.regra = `com o seu filtro (${ligados} de ${prep.filtros.length} ligados)`;
+    const semBase = estados.filter((_e, i) => prep.filtros[i].tipo !== 'base');
+    r.regra = `com o seu filtro (${semBase.filter((e) => e.ativo).length} de ${semBase.length} ligados)`;
     r.editado = true;
     r.item = resumoItem(prep.item);
     return r;
@@ -801,6 +820,8 @@ function criar(opcoes = {}) {
     ehItem, analisar, precificar, rebuscar, tabela, precosNaTela, completarQtd, precosDasCasas, txt,
     exPorDiv: () => taxas.exalted, // quantos ex vale 1 divine (poe.ninja)
     categorias: () => TROCA.map(([id, rotulo]) => ({ id, rotulo })),
+    // a moeda dos preços: 'divine', 'chaos', 'exalted' ou null (automática)
+    moeda: () => moeda, usarMoeda: (m) => { moeda = MOEDAS.includes(m) ? m : null; cacheRes.clear(); },
     liga: () => liga, ligaFixa: () => ligaFixa, acharLiga, ligas, trocarLiga, carregarTroca,
     // o endereço da busca pra abrir no navegador; null = código que não dá pra abrir
     urlBusca: (id) => {

@@ -830,7 +830,8 @@ function editorFiltro(p) {
   const a = ajusteDe(p);
   if (!a) return p.filtros && p.filtros.length ? `<div class="p-filtros">busquei: ${p.filtros.map((f) => esc(f.texto || f)).join(' · ')}</div>` : '';
   if (!a.aberto) {
-    const resumo = p.filtros.map((f, i) => ({ f, l: a.linhas[i] })).filter((x) => x.l.ativo).map((x) => (x.f.tipo === 'eq' || x.f.tipo === 'ilvl' ? `${x.f.texto} ${numBR(x.l.min, 0)}+` : x.f.texto));
+    const resumo = p.filtros.map((f, i) => ({ f, l: a.linhas[i] })).filter((x) => x.l.ativo || x.f.tipo === 'base')
+      .map((x) => (x.f.tipo === 'base' ? (x.l.ativo ? x.f.texto.toLowerCase().slice(0, 7) + x.f.texto.slice(7) : 'qualquer base') : x.f.tipo === 'eq' || x.f.tipo === 'ilvl' ? `${x.f.texto} ${numBR(x.l.min, 0)}+` : x.f.texto));
     return `<div class="p-filtros">busquei: ${resumo.map(esc).join(' · ') || 'só a base'}</div><div class="aj-abre"><span class="clic" data-aj="abrir">busca detalhada: escolher os mods ›</span></div>`;
   }
   let h = '<div class="aj">';
@@ -840,7 +841,7 @@ function editorFiltro(p) {
     const l = a.linhas[i];
     const valor = l.min == null ? 'qualquer' : numBR(l.min, 2);
     const seu = f.tipo === 'eq' || f.tipo === 'ilvl' ? ` <i>(o seu: ${numBR(f.v, 0)})</i>` : '';
-    const nums = f.v == null ? '<span class="aj-num vazio">tem o mod</span>'
+    const nums = f.v == null ? `<span class="aj-num vazio">${f.tipo !== 'base' ? 'tem o mod' : l.ativo ? '' : 'qualquer uma'}</span>`
       : `<span class="aj-num"><span class="aj-bt clic" data-aj="m:${i}">−</span><b>${valor}</b><span class="aj-bt clic" data-aj="p:${i}">+</span></span>`;
     h += `<div class="aj-linha${l.ativo ? '' : ' off'}"><span class="aj-caixa clic" data-aj="x:${i}"></span><span class="aj-texto clic" data-aj="x:${i}">${esc(f.texto)}${seu}</span>${nums}</div>`;
   });

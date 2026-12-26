@@ -85,6 +85,11 @@ Clique no olho: abre um menu pequeno do lado dele. Guarde ali os textos que voc�
 
 O próprio jogo faz a busca. O Olho de Gato só cola o texto: **um clique seu, uma vez**. Se preferir, o texto fica copiado e você cola com Ctrl+V.
 
+### Moeda e base do jeito que você quiser
+
+- **Moeda dos preços:** botão direito no olho perto do relógio › **Moeda dos preços**. Escolha Divine, Chaos, Exalted ou deixe na automática.
+- **Arma e armadura:** a busca compara com todas as bases do mesmo tipo, pelo DPS, pela defesa e pelos mods. Quer só a base do seu item? Ligue **Só a base** na busca detalhada.
+
 ### DPS e comparação com o que você usa
 
 No Ctrl+C de uma arma, o DPS aparece junto do preço. Clique em **uso este** no item que você tem equipado: os próximos do mesmo tipo mostram o que melhora e o que piora.

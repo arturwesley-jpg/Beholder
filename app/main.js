@@ -1192,6 +1192,15 @@ function iniciar() {
     win.webContents.reload(); // a tabela e o histórico eram da outra liga
   }
 
+  // a moeda dos preços (menu do olho): null = automática. O que já está escrito no painel era na outra moeda: recarrega
+  function trocarMoeda(m) {
+    if (m) cfg.moeda = m; else delete cfg.moeda;
+    salvarCfg();
+    pararTudo();
+    preco.usarMoeda(m);
+    win.webContents.reload();
+  }
+
   // ---------- versão nova ----------
   // Pergunta ao GitHub qual é a última versão. Tem uma mais nova? Aparece o cartão com o botão "Atualizar agora", e o
   // Olho de Gato fica trancado (sem painel, sem teclas, sem preço) até atualizar. Pra não atrapalhar ninguém no meio de
@@ -1450,6 +1459,8 @@ function iniciar() {
       { label: 'Trocar as teclas de atalho…', click: abrirTeclas },
       { type: 'separator' },
       { label: 'Tamanho do painel', submenu: [['Pequeno', 0.85], ['Normal', 1], ['Grande', 1.25], ['Muito grande', 1.5]].map(([label, v]) => ({ label, type: 'radio', checked: Math.abs(tam - v) < 0.01, click: () => trocarTamanho(v) })) },
+      { label: 'Moeda dos preços', submenu: [['Automática (divine e exalted)', null], ['Divine', 'divine'], ['Chaos', 'chaos'], ['Exalted', 'exalted']].map(([label, m]) => (
+        { label, type: 'radio', checked: (preco ? preco.moeda() : null) === m, click: () => trocarMoeda(m) })) },
       { label: 'Liga do trade', submenu: [
         { label: `Automática${auto && preco && preco.liga() ? ` (${preco.liga()})` : ''}`, type: 'radio', checked: auto, click: () => trocarLiga(null) },
         ...ligas.map((l) => ({ label: l.replace(/&/g, '&&'), type: 'radio', checked: !auto && preco.liga() === l, click: () => trocarLiga(l) })),
@@ -1477,6 +1488,7 @@ function iniciar() {
       fetch: (u, o) => net.fetch(u, o),
       cache: CACHE,
       liga: cfg.liga || null,
+      moeda: cfg.moeda || null,
       log: (m) => { if (AMB.OLHO_DEBUG) try { fs.appendFileSync(AMB.OLHO_DEBUG, `preco: ${m}\n`); } catch {} },
     });
     // no modo de teste (print) a janela abre fora de qualquer monitor: não aparece em cima do jogo

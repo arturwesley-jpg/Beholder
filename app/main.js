@@ -3,7 +3,9 @@
 // missões que aparece na tela (OCR do Windows, como um print) para saber o que você já fez.
 // Price check: você aperta Ctrl+C em cima de um item (o próprio jogo copia o texto do item) e ele mostra o preço,
 // pelo poe.ninja ou pelo site de trade oficial (app/preco.js).
-// Não lê memória do jogo, não aperta tecla e não clica em nada no jogo.
+// Buscas salvas: quando VOCÊ clica numa delas no olho, ele cola o texto na caixa de procurar do jogo (Ctrl+F, Ctrl+V e Enter,
+// uma vez por clique; app/teclar.ps1). É a única hora em que ele aperta tecla.
+// Não lê memória do jogo, não clica em nada no jogo e não faz nada disso sozinho.
 const { app, BrowserWindow, globalShortcut, Tray, Menu, ipcMain, screen, nativeImage, dialog, clipboard, shell, net, session } = require('electron');
 const fs = require('fs');
 const path = require('path');
@@ -13,6 +15,8 @@ const invMod = require('./inventario.js');
 const teclas = require('./teclas.js');
 const atualizador = require('./atualizador.js');
 const vidasMod = require('./vidas.js');
+const buscasMod = require('./buscas.js');
+const fichas = require('./ficha.js');
 const os = require('os');
 
 const RAIZ = path.join(__dirname, '..');
@@ -22,6 +26,7 @@ const LARGURA = 410;
 const PAGINA = 'https://github.com/lbfpalmieri/olho-de-gato/releases/latest';
 const TERMOS = 1; // versão dos termos de uso (TERMOS.md). Mudou o texto pra valer? Some 1: todo mundo vê e aceita de novo
 const TERMOS_EM = 'https://github.com/lbfpalmieri/olho-de-gato/blob/main/TERMOS.md';
+const GERADOR = 'https://poe2.re/waystone'; // site da comunidade que monta o texto da busca
 const VERSOES = 'https://api.github.com/repos/lbfpalmieri/olho-de-gato/releases/latest';
 // programas do Windows pelo caminho inteiro (nunca um "powershell.exe" que esteja em outra pasta)
 const SYS32 = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
@@ -427,14 +432,14 @@ function iniciar() {
     if (!it) return;
     mostrarAte = Math.max(mostrarAte, Date.now() + 30000);
     aplicarVisibilidade();
-    const itemCurto = { nome: it.nome, base: it.base, raridade: it.raridade, pilha: it.pilha };
+    const itemCurto = { nome: it.nome, base: it.base, raridade: it.raridade, pilha: it.pilha, ficha: fichas.fazer(it) };
     enviarPreco({ estado: 'buscando', item: itemCurto });
     // com o mouse numa casa do inventário: "…" em cima dela já (o Ctrl+C pegou), o preço entra quando chegar
     if (mouse) marcarCasa(mouse, null);
     // a busca do trade espera a vez (fila) e o limite do site (cooldown): o aviso mostra quanto falta
     const aviso = (a) => enviarPreco({ estado: 'buscando', item: itemCurto, fila: a.fila || 0, esperaAte: a.espera ? Date.now() + a.espera * 1000 : 0 });
     let r = null;
-    try { r = await preco.precificar(t, { aviso }); } catch (e) { r = { item: { nome: it.nome, base: it.base, raridade: it.raridade }, erro: e.message }; }
+    try { r = await preco.precificar(t, { aviso }); } catch (e) { r = { item: itemCurto, erro: e.message }; }
     if (r) enviarPreco({ estado: r.erro ? 'erro' : 'ok', ...r });
     if (mouse) { if (r && !r.erro) marcarCasa(mouse, r); else desmarcarCasa(mouse); }
   }
@@ -945,14 +950,25 @@ function iniciar() {
     return { x, y };
   }
 
-  // O lugar da janela (as contas estão no lugar.js). A âncora é o canto que a pessoa escolheu (cfg.x, cfg.y): o painel aberto
-  // sobe ou vai pro lado a partir dela pra caber inteiro, e o olho recolhido fica sempre nela.
+  // O lugar da janela (as contas estão no lugar.js). São DOIS lugares guardados (26/12): o do olho (cfg.x, cfg.y), que só muda
+  // quando a pessoa arrasta o olho, e o do painel aberto (cfg.painel), que só muda quando ela arrasta o painel. Recolheu, o
+  // olho volta pro canto dele. Sem lugar escolhido, o painel nasce no olho e sobe ou vai pro lado pra caber inteiro.
   let posOlho = { dx: 0, dy: 0 }, painelAberto = false, topoAberto = null, altPagina = 300;
   function areaDaAncora(a) { return screen.getDisplayNearestPoint({ x: Math.round(a.x), y: Math.round(a.y) }).workArea; }
+  // onde a pessoa deixou o painel; null = nunca arrastou, ou o monitor em que ele estava sumiu
+  function lugarPainel() {
+    const p = cfg.painel;
+    if (!p || ![p.x, p.y].every((v) => typeof v === 'number' && isFinite(v))) return null;
+    const y = p.pe ? p.y - 40 : p.y + 20;
+    if (!screen.getAllDisplays().some(({ bounds: d }) => p.x >= d.x - 50 && p.x < d.x + d.width - 40 && y >= d.y && y < d.y + d.height)) return null;
+    return { x: p.x, y: p.y, pe: !!p.pe };
+  }
+  // o monitor do painel (o lugar dele) ou, sem lugar escolhido, o do olho
+  function areaDoPainel(p, a) { return p ? areaDaAncora({ x: p.x + 100, y: p.pe ? p.y - 40 : p.y + 20 }) : areaDaAncora(a); }
   function folga() {
     if (MODO_PRINT) { const alto = +(arg('espaco') || 1040) - 8; return { esq: 0, dir: 2000, acima: 0, abaixo: 2000, alto, suave: alto }; }
-    const a = posInicial();
-    return lugares.folgas(areaDaAncora(a), a, tamanho());
+    const a = posInicial(), p = cfg.recolhido ? null : lugarPainel();
+    return lugares.folgas(areaDoPainel(p, a), a, tamanho(), p);
   }
   function mandarModo(mais) {
     if (win && !win.isDestroyed()) win.webContents.send('modo', { mover, compacto: !!cfg.compacto, recolhido: !!cfg.recolhido, folga: folga(), ...mais });
@@ -963,17 +979,21 @@ function iniciar() {
     const mudar = (n) => { if (Math.abs(b.height - n.height) > 1 || b.width !== n.width || b.x !== n.x || b.y !== n.y) win.setBounds(n); };
     if (MODO_PRINT) { mudar({ ...b, height: Math.min(alt, 2000) }); return; }
     if (arrasto) { mudar({ ...b, height: alt }); return; }
-    const a = posInicial(), area = areaDaAncora(a);
+    const a = posInicial(), p = painelAberto ? lugarPainel() : null, area = areaDoPainel(p, a);
     if (mover) { mudar({ ...b, width: Math.round(LARGURA * t), height: Math.min(alt, area.height - 8) }); return; }
-    const n = lugares.janela(area, a, t, LARGURA, altPagina, posOlho, painelAberto, topoAberto);
-    topoAberto = painelAberto ? n.y : null;
+    const n = lugares.janela(area, a, t, LARGURA, altPagina, posOlho, painelAberto, topoAberto, p);
+    topoAberto = painelAberto && !p ? n.y : null;
     mudar(n);
   }
-  // a pessoa arrastou: a âncora passa a ser onde ela soltou (antes = onde a janela estava; não saiu do lugar, não muda nada)
+  // a pessoa arrastou (antes = onde a janela estava; não saiu do lugar, não muda nada). Arrastou o painel: guarda o lugar do
+  // painel. Arrastou o olho: guarda o do olho. Um nunca muda o outro.
   function guardarLugar(antes) {
     const [x, y] = win.getPosition(), t = tamanho();
     if (antes && antes[0] === x && antes[1] === y) return;
-    cfg.x = Math.round(x + (painelAberto ? 0 : posOlho.dx * t)); cfg.y = Math.round(y + (painelAberto ? 0 : posOlho.dy * t));
+    if (painelAberto) {
+      const b = win.getBounds();
+      cfg.painel = lugares.solto(screen.getDisplayMatching(b).workArea, b);
+    } else { cfg.x = Math.round(x + posOlho.dx * t); cfg.y = Math.round(y + posOlho.dy * t); }
     topoAberto = null; salvarCfg();
   }
 
@@ -1039,6 +1059,95 @@ function iniciar() {
     tecWin.loadFile(path.join(__dirname, 'teclas.html'));
     atualizarAtalhos();
   }
+
+  // ---------- buscas salvas (regex da caixa de procurar do baú e da loja) ----------
+  // Um clique numa busca, no olho = o texto entra UMA vez na caixa de procurar do jogo (pedido do Buzi, 26/12). Só o clique
+  // chega em usarBusca: nenhuma tecla de atalho, nenhum relógio. A área de transferência é só ESCRITA aqui, nunca lida: o
+  // texto fica copiado, e serve de reserva (Ctrl+V na mão) se o jogo não aceitar.
+  const minhasBuscas = () => ({ lista: buscasMod.arrumar(cfg.buscas), limite: buscasMod.LIMITE, maximo: buscasMod.MAXIMO });
+  function mandarBuscas() { if (win && !win.isDestroyed()) win.webContents.send('buscas', buscasMod.prontas(cfg.buscas)); }
+  let buscaWin = null;
+  function abrirBuscas() {
+    if (MODO_PRINT) return;
+    if (buscaWin && !buscaWin.isDestroyed()) { buscaWin.show(); buscaWin.focus(); return; }
+    const c = lugares.caber(screen.getPrimaryDisplay().workArea, 620, 560);
+    buscaWin = new BrowserWindow({
+      width: c.width, height: c.height, center: true, frame: false, resizable: false, maximizable: false, fullscreenable: false,
+      show: false, backgroundColor: '#17100a', icon: ICONE, title: 'Olho de Gato: buscas salvas',
+      webPreferences: { ...PREF_ROTULOS, partition: 'buscas' },
+    });
+    encolher(buscaWin, c.zoom);
+    buscaWin.setAlwaysOnTop(true, 'screen-saver');
+    buscaWin.on('closed', () => { buscaWin = null; });
+    buscaWin.once('ready-to-show', () => { if (buscaWin) { buscaWin.show(); buscaWin.focus(); } });
+    buscaWin.loadFile(path.join(__dirname, 'buscas.html'));
+  }
+  // o ajudante que aperta as teclas: abre quando o menu do olho abre (já fica pronto pro clique) e fecha 3 min depois
+  let tecProc = null, tecPronto = false, tecEspera = null, tecFim = null;
+  function ligarTeclar() {
+    if (MODO_PRINT || AMB.OLHO_SEM_TECLA || process.platform !== 'win32') return;
+    clearTimeout(tecFim); tecFim = setTimeout(desligarTeclar, 3 * 60000);
+    if (tecProc) return;
+    const p = spawn(POWERSHELL, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'teclar.ps1')], { windowsHide: true });
+    tecProc = p; tecPronto = false;
+    let buf = '';
+    p.stdout.on('data', (d) => {
+      buf += d.toString('utf8');
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (/^pronto/.test(l)) { tecPronto = true; continue; }
+        if (l && tecEspera) { const f = tecEspera; tecEspera = null; f(l); }
+      }
+    });
+    p.stdin.on('error', () => {});
+    p.on('error', () => {});
+    p.on('exit', () => { if (tecProc === p) { tecProc = null; tecPronto = false; if (tecEspera) { const f = tecEspera; tecEspera = null; f('caiu'); } } });
+  }
+  function desligarTeclar() {
+    clearTimeout(tecFim);
+    const p = tecProc; tecProc = null; tecPronto = false;
+    if (p) { try { p.stdin.end('sair\n'); } catch {} setTimeout(() => { try { p.kill(); } catch {} }, 1500); }
+  }
+  let buscando = false;
+  async function usarBusca(id) {
+    const b = buscasMod.achar(cfg.buscas, id);
+    if (!b || buscando || preso()) return;
+    buscando = true;
+    let r = 'caiu';
+    try {
+      clipboard.writeText(b.texto);
+      if (AMB.OLHO_SEM_TECLA) r = 'ok'; // teste: nunca aperta tecla
+      else {
+        ligarTeclar();
+        const ini = Date.now();
+        while (tecProc && !tecPronto && Date.now() - ini < 8000) await dormir(50);
+        if (tecProc && tecPronto) {
+          r = await new Promise((ok) => {
+            const t = setTimeout(() => { tecEspera = null; ok('demorou'); }, 4000);
+            tecEspera = (x) => { clearTimeout(t); ok(x); };
+            try { tecProc.stdin.write('buscar\n'); } catch { clearTimeout(t); tecEspera = null; ok('caiu'); }
+          });
+        }
+      }
+    } catch {} finally { buscando = false; }
+    dbg2(`busca salva: ${r}`);
+    if (win && !win.isDestroyed()) win.webContents.send('busca-feita', { r, nome: b.nome });
+  }
+
+  // ---------- "é o que eu uso": os números do que você tem equipado, pra comparar com o item do próximo Ctrl+C ----------
+  function meusItens() {
+    const out = {};
+    for (const [k, f] of Object.entries(cfg.equipados && typeof cfg.equipados === 'object' ? cfg.equipados : {})) { const l = fichas.limpar(f); if (l && l.classe === k) out[k] = l; }
+    return out;
+  }
+  function equipar(classe, f) {
+    const todos = meusItens(), l = fichas.limpar(f);
+    if (l) todos[l.classe] = l; else delete todos[String(classe || '')];
+    cfg.equipados = todos; salvarCfg();
+    return todos;
+  }
+
   // id '*' = todas de volta ao padrão
   function trocarTecla(id, nova) {
     if (id === '*') delete cfg.teclas;
@@ -1337,6 +1446,7 @@ function iniciar() {
       { type: 'separator' },
       { label: `No jogo, ${tc.precos}: preços da Expedição, do Ritual e do inventário`, enabled: false },
       { label: `No jogo, ${tc.missoes}: ler as missões`, enabled: false },
+      { label: 'Buscas salvas (regex)…', click: abrirBuscas },
       { label: 'Trocar as teclas de atalho…', click: abrirTeclas },
       { type: 'separator' },
       { label: 'Tamanho do painel', submenu: [['Pequeno', 0.85], ['Normal', 1], ['Grande', 1.25], ['Muito grande', 1.5]].map(([label, v]) => ({ label, type: 'radio', checked: Math.abs(tam - v) < 0.01, click: () => trocarTamanho(v) })) },
@@ -1345,7 +1455,7 @@ function iniciar() {
         ...ligas.map((l) => ({ label: l.replace(/&/g, '&&'), type: 'radio', checked: !auto && preco.liga() === l, click: () => trocarLiga(l) })),
       ] },
       { label: 'Escolher o Client.txt do jogo…', click: escolherLog },
-      { label: 'Voltar a janela pro canto', click: () => { delete cfg.x; delete cfg.y; salvarCfg(); topoAberto = null; aplicarVisibilidade(); mandarModo(); } },
+      { label: 'Voltar a janela pro canto', click: () => { delete cfg.x; delete cfg.y; delete cfg.painel; salvarCfg(); topoAberto = null; aplicarVisibilidade(); mandarModo(); } },
       { type: 'separator' },
       { label: `Olho de Gato ${VERSAO}`, enabled: false },
       { label: 'Fechar o Olho de Gato', click: () => app.quit() },
@@ -1398,8 +1508,13 @@ function iniciar() {
       const primeira = !MODO_PRINT && !cfg.jaAbriu; // boas-vindas com o passo a passo, só na primeira vez
       ligarNovidade(); // o recado da atualização, uma vez, quando o jogo estiver na frente
       if (primeira) { cfg.jaAbriu = true; salvarCfg(); mostrarAte = Date.now() + 90000; } // com o jogo fechado, dá tempo de ler
-      return { ...estado, primeira, mover, compacto: !!cfg.compacto, recolhido: !MODO_PRINT && !!cfg.recolhido, print: !!MODO_PRINT, folga: folga(), aba: MODO_PRINT ? abaDoTeste() : cfg.aba || 'atos', categorias: preco.categorias(), teclas: carasTeclas(), precos: cfg.precos !== false };
+      return { ...estado, primeira, mover, compacto: !!cfg.compacto, recolhido: !MODO_PRINT && !!cfg.recolhido, print: !!MODO_PRINT, folga: folga(), aba: MODO_PRINT ? abaDoTeste() : cfg.aba || 'atos', categorias: preco.categorias(), teclas: carasTeclas(), precos: cfg.precos !== false, buscas: buscasMod.prontas(cfg.buscas), equipados: meusItens() };
     });
+    ipcMain.handle('buscas', minhasBuscas);
+    ipcMain.handle('salvar-buscas', (_e, l) => { cfg.buscas = buscasMod.arrumar(l); salvarCfg(); mandarBuscas(); return minhasBuscas(); });
+    ipcMain.on('fechar-buscas', () => { if (buscaWin && !buscaWin.isDestroyed()) buscaWin.close(); });
+    ipcMain.on('abrir-gerador', () => shell.openExternal(GERADOR));
+    ipcMain.handle('equipar', (_e, classe, f) => equipar(classe, f));
     ipcMain.handle('tabela', async (_e, cat) => {
       try { return await preco.tabela(String(cat || 'Runes')); } catch (e) { return { erro: e.message, itens: [] }; }
     });
@@ -1482,6 +1597,10 @@ function iniciar() {
       else if (b === 'recolher') alternarRecolhido(true);
       else if (b === 'abrir') alternarRecolhido(false);
       else if (b === 'aba:atos' || b === 'aba:precos') { const doIcone = cfg.recolhido; trocarAba(b.slice(4)); if (doIcone && b === 'aba:precos') comecarVisita(); else fimVisita(); }
+      else if (b === 'abrir:atos' || b === 'abrir:precos') { fimVisita(); trocarAba(b.slice(6)); } // pelo menu do olho: fica aberto até recolher
+      else if (b === 'menu') ligarTeclar(); // o menu do olho abriu: o ajudante da busca já fica pronto
+      else if (b === 'buscas') abrirBuscas();
+      else if (b.startsWith('busca:')) { if (!MODO_PRINT) usarBusca(b.slice(6)); }
       else if (b === 'teclas') abrirTeclas();
       else if (b === 'tela-parar') pararTudo();
       else if (b.startsWith('trade:') && !MODO_PRINT) abrirTrade(b.slice(6));
@@ -1628,6 +1747,7 @@ function iniciar() {
   app.on('will-quit', () => {
     saindo = true;
     if (clipProc) try { clipProc.kill(); } catch {}
+    if (tecProc) try { tecProc.kill(); } catch {}
     globalShortcut.unregisterAll(); ocrParar();
     if (trab) try { trab.terminate(); } catch {}
     for (const a of [tmpFoto, tmpNum]) try { fs.unlinkSync(a); } catch {} // fotos temporárias do inventário

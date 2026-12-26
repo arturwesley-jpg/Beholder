@@ -79,6 +79,16 @@ Ele percebe em que área você entrou e mostra as tarefas na ordem, o caminho, c
   <img src="imagens/atos.png" alt="Guia da área com tarefas, caminho e chefe" width="400">
 </p>
 
+### Buscas salvas (regex) no clique do olho
+
+Clique no olho: abre um menu pequeno do lado dele. Guarde ali os textos que você usa na caixa de procurar do baú e da loja, cada um com um nome. Com a loja ou o baú aberto, clique no olho e na busca: ela entra na caixa de procurar na hora.
+
+O próprio jogo faz a busca. O Olho de Gato só cola o texto: **um clique seu, uma vez**. Se preferir, o texto fica copiado e você cola com Ctrl+V.
+
+### DPS e comparação com o que você usa
+
+No Ctrl+C de uma arma, o DPS aparece junto do preço. Clique em **uso este** no item que você tem equipado: os próximos do mesmo tipo mostram o que melhora e o que piora.
+
 ## Atalhos
 
 Quer outras teclas? Clique no botão do teclado, no alto do painel, ou com o botão direito no olho perto do relógio › **Trocar as teclas de atalho**. Só o Ctrl+C não muda, porque é do próprio jogo.
@@ -108,11 +118,15 @@ O código inteiro está nesta página, para quem quiser conferir.
 
 **Ele usa:** o arquivo de registro do jogo (`Client.txt`, para saber em que área você está), o texto do item que você copia com Ctrl+C e a imagem da tela do jogo, lida pelo próprio Windows, no seu computador.
 
-**Ele não faz:** não altera o jogo nem os arquivos dele, não lê a memória do jogo, não aperta tecla nem clica por você, não pede login, senha ou cookie, e não manda nada sobre você para o autor. Pela internet, só conversa com o site oficial do Path of Exile, com o poe.ninja (preços) e com o GitHub (para saber se saiu versão nova e baixá-la quando você clica em Atualizar agora).
+**Ele não faz:** não altera o jogo nem os arquivos dele, não lê a memória do jogo, não clica por você, não faz nada sozinho, não pede login, senha ou cookie, e não manda nada sobre você para o autor. Pela internet, só conversa com o site oficial do Path of Exile, com o poe.ninja (preços) e com o GitHub (para saber se saiu versão nova e baixá-la quando você clica em Atualizar agora).
+
+**A única hora em que ele aperta tecla** é na busca salva: quando você clica numa delas, ele abre a caixa de procurar do jogo (Ctrl+F), cola o texto (Ctrl+V) e confirma (Enter). Uma vez por clique, só com o jogo na frente. Não quer? É só não usar as buscas salvas.
 
 ### E a regra da GGG?
 
 A [política da GGG para programas de terceiros](https://www.pathofexile.com/developer/docs) diz que a tela e a área de transferência só podem ser lidas **uma vez por tecla apertada**. A partir da versão 1.1.0, é assim que o Olho de Gato funciona: Ctrl+C, Ctrl+Shift+E e Ctrl+Shift+Q fazem uma leitura cada, segurar a tecla conta como um aperto só, e ele não lê a tela sozinho em nenhum momento.
+
+As buscas salvas colam um texto na caixa de procurar, que só destaca itens na sua tela. Outros programas conhecidos do jogo fazem do mesmo jeito, mas a GGG não publicou uma resposta específica sobre isso.
 
 A versão 1.0 lia a tela várias vezes seguidas, o que não seguia essa regra. **Se você ainda usa a 1.0, atualize.**
 

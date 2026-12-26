@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const pt = require('./idioma-pt.js');
+const fichas = require('./ficha.js');
 
 const UA = `OlhoDeGato/${require('../package.json').version} (+https://github.com/lbfpalmieri/olho-de-gato)`;
 const NINJA = 'https://poe.ninja/poe2/api';
@@ -112,6 +113,7 @@ function analisar(txt) {
         const k = m[1] === 'Physical' ? 'fis' : m[1] === 'Chaos' ? 'caos' : 'ele';
         item.props[k] = (item.props[k] || 0) + medias.reduce((s, x) => s + x, 0);
       } else if ((m = /^Attacks per Second: ([\d.]+)/.exec(l))) item.props.aps = +m[1];
+      else if ((m = /^Critical Hit Chance: ([\d.]+)%/.exec(l))) item.props.crit = +m[1];
       else if ((m = /^(Armour|Evasion Rating|Energy Shield): (\d+)/.exec(l))) item.props[{ Armour: 'ar', 'Evasion Rating': 'ev', 'Energy Shield': 'es' }[m[1]]] = +m[2];
       else if ((m = /^Waystone Tier: (\d+)/.exec(l))) item.props.tier = +m[1];
     }
@@ -122,7 +124,9 @@ function analisar(txt) {
   }
   // mods: as linhas dos blocos depois do "Item Level" que não são propriedade ("Algo: valor") nem texto de efeito
   const iNivel = blocos.findIndex((b) => b.some((l) => /^Item Level: /.test(l)));
-  if (iNivel >= 0 && !/^(Unique)$/i.test(item.raridade)) {
+  if (iNivel >= 0) {
+    // único: a busca não usa os mods dele (o nome basta), mas a comparação com o que você usa, sim
+    const mods = /^(Unique)$/i.test(item.raridade) ? (item.modsUnico = []) : item.mods;
     for (const b of blocos.slice(iNivel + 1)) {
       if (b.some((l) => /^(Corrupted|Twice Corrupted|Unidentified|Mirrored|Unmodifiable|Sanctified|Split|Note: )/.test(l)) && b.length === 1) continue;
       // cópia detalhada (o jogo às vezes copia assim): cada mod vem depois de um cabeçalho "{ Implicit Modifier }",
@@ -137,7 +141,7 @@ function analisar(txt) {
         let l = bruto.replace(SUFIXO, '').replace(/(\d+(?:\.\d+)?)\((?:\d+(?:\.\d+)?)-(?:\d+(?:\.\d+)?)\)/g, '$1');
         const vals = [];
         const padrao = l.replace(/[+-]?\d+(?:\.\d+)?/g, (x) => { vals.push(parseFloat(x)); return '#'; });
-        item.mods.push({ texto: l, padrao, vals, tipo: (tipoM || 'explicit').toLowerCase() });
+        mods.push({ texto: l, padrao, vals, tipo: (tipoM || 'explicit').toLowerCase() });
       }
     }
   }
@@ -610,7 +614,7 @@ function criar(opcoes = {}) {
   // ---------- o preço de um item copiado ----------
   // opc.aviso: recebe { fila } / { espera } enquanto a busca do trade espera a vez (ver emFila)
   // nome e base como estão no jogo (em português, se o jogo for); nomeEn = o nome em inglês, que é o do poe.ninja
-  const resumoItem = (i) => ({ nome: i.nomeTela || i.nome, base: i.baseTela || i.base, nomeEn: i.nome, raridade: i.raridade, classe: i.classe, pilha: i.pilha, corrompido: i.corrompido });
+  const resumoItem = (i) => ({ nome: i.nomeTela || i.nome, base: i.baseTela || i.base, nomeEn: i.nome, raridade: i.raridade, classe: i.classe, pilha: i.pilha, corrompido: i.corrompido, ficha: fichas.fazer(i) });
   async function precificar(texto, opc = {}) {
     const item = analisar(texto);
     if (!item) return null;

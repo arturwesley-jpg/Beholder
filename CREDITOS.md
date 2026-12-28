@@ -2,7 +2,11 @@
 
 ## Olho de Gato, do Buzi
 
-O Beholder nasceu do [Olho de Gato](https://github.com/lbfpalmieri/olho-de-gato), criado pelo **Buzi**. São dele o guia dos Atos, os preços, a leitura da tela, o visual e o olho. Obrigado, Buzi.
+O Beholder nasceu do [Olho de Gato](https://github.com/lbfpalmieri/olho-de-gato), criado pelo **Buzi**. Tudo o que veio do Olho de Gato 1.4.0 é dele: o guia dos Atos, os preços e a busca na loja, os preços na tela, o DPS e a comparação, as buscas salvas, a leitura da tela e das missões, o visual e o olho. Obrigado, Buzi.
+
+## O que o Beholder acrescentou
+
+Artur ([arturwesley-jpg](https://github.com/arturwesley-jpg)) e Sairon ([saironbusatto](https://github.com/saironbusatto)): a aba Build, com o guia por nível, e o suporte a Linux. As builds são dos criadores citados abaixo.
 
 ## Path of Exile 2
 

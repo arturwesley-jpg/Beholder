@@ -306,18 +306,25 @@ function criar(opcoes = {}) {
   }
 
   // ---------- dados do site de trade (mods e bases), guardados no disco por 2 dias ----------
+  const dadosEmCurso = new Map(); // aquecer() pede o mesmo arquivo 2x em paralelo: uma download só
   async function dadosTrade(nome, idioma) {
-    const arq = pasta ? path.join(pasta, `trade-${nome}${idioma ? '-' + idioma : ''}.json`) : null;
-    if (arq) {
-      try {
-        const s = fs.statSync(arq);
-        if (Date.now() - s.mtimeMs < 2 * 86400000) return JSON.parse(fs.readFileSync(arq, 'utf8'));
-      } catch {}
-    }
-    await limite('dados');
-    const { j } = await json(`${idioma === 'pt' ? TRADE_PT : TRADE}/data/${nome}`);
-    if (arq) { try { fs.mkdirSync(pasta, { recursive: true }); fs.writeFileSync(arq, JSON.stringify(j)); } catch {} }
-    return j;
+    const chave = `${nome}|${idioma || 'en'}`;
+    if (dadosEmCurso.has(chave)) return dadosEmCurso.get(chave);
+    const p = (async () => {
+      const arq = pasta ? path.join(pasta, `trade-${nome}${idioma ? '-' + idioma : ''}.json`) : null;
+      if (arq) {
+        try {
+          const s = fs.statSync(arq);
+          if (Date.now() - s.mtimeMs < 2 * 86400000) return JSON.parse(fs.readFileSync(arq, 'utf8'));
+        } catch {}
+      }
+      await limite('dados');
+      const { j } = await json(`${idioma === 'pt' ? TRADE_PT : TRADE}/data/${nome}`);
+      if (arq) { try { fs.mkdirSync(pasta, { recursive: true }); fs.writeFileSync(arq, JSON.stringify(j)); } catch {} }
+      return j;
+    })();
+    dadosEmCurso.set(chave, p);
+    try { return await p; } finally { dadosEmCurso.delete(chave); }
   }
   const chaveMod = (texto) => norm(texto.replace(/ \(Local\)$/, '').replace(/\+#/g, '#'));
   function mapaDeMods(j) {
@@ -340,7 +347,7 @@ function criar(opcoes = {}) {
   // português, o texto em inglês (as regras de quais mods entram na busca são pelo inglês)
   async function carregarStatsPt() {
     if (statsPt) return statsPt;
-    const [en, br] = [await dadosTrade('stats'), await dadosTrade('stats', 'pt')];
+    const [en, br] = await Promise.all([dadosTrade('stats'), dadosTrade('stats', 'pt')]);
     const porId = new Map();
     for (const g of en.result || []) for (const e of g.entries || []) porId.set(`${g.id}|${e.id}`, chaveMod(e.text));
     const paraIngles = new Map();
@@ -427,19 +434,31 @@ function criar(opcoes = {}) {
       return r.json();
     }
   }
-  // fila: uma busca do trade de cada vez. aviso({ fila }) = quantas estão na frente; aviso({ espera }) = segundos
-  // esperando o limite do site (chamado de dentro do limite(), pela busca que está rodando)
-  let filaTrade = Promise.resolve(), naFila = 0, avisoAtual = null;
+  // fila: até 3 buscas do trade ao mesmo tempo (o limite() e os cabeçalhos x-rate-limit continuam mandando:
+  // com repressão, a 3ª espera a janela igual às outras). aviso({ fila }) = quantas estão na frente;
+  // aviso({ espera }) = segundos esperando o limite (chamado de dentro do limite(), pela busca que está rodando)
+  const CONCORRENCIA = 3;
+  let ativosTrade = 0, naFila = 0, avisoAtual = null;
+  const filaEspera = [];
   function emFila(fn, aviso) {
-    const frente = naFila;
-    naFila++;
-    if (frente > 0 && aviso) try { aviso({ fila: frente }); } catch {}
-    const p = filaTrade.then(async () => {
-      avisoAtual = aviso || null;
-      try { return await fn(); } finally { avisoAtual = null; naFila--; }
+    return new Promise((resolve, reject) => {
+      const rodar = async () => {
+        ativosTrade++;
+        avisoAtual = aviso || null;
+        try { resolve(await fn()); } catch (e) { reject(e); }
+        finally {
+          ativosTrade--; avisoAtual = null;
+          const prox = filaEspera.shift();
+          naFila = filaEspera.length;
+          if (prox) prox();
+        }
+      };
+      if (ativosTrade >= CONCORRENCIA) {
+        if (aviso) try { aviso({ fila: filaEspera.length + 1 }); } catch {}
+        filaEspera.push(rodar);
+        naFila = filaEspera.length;
+      } else rodar();
     });
-    filaTrade = p.catch(() => {});
-    return p;
   }
 
   // converte o preço de um anúncio pra divine (usa o poe.ninja; moeda desconhecida fica de fora)
@@ -484,10 +503,9 @@ function criar(opcoes = {}) {
   const guardados = new Map();
   let proxRef = 1;
   async function prepararItem(item) {
-    const listaBases = await carregarBases();
-    const base = listaBases.find((b) => b === item.base) || listaBases.find((b) => item.base.includes(b)) || listaBases.find((b) => item.nome.includes(b)) || null;
     const cat = categoriaDe(item.classe) || item.catPt || null;
-    const mods = await modsBuscaveis(item, cat);
+    const [listaBases, mods] = await Promise.all([carregarBases(), modsBuscaveis(item, cat)]);
+    const base = listaBases.find((b) => b === item.base) || listaBases.find((b) => item.base.includes(b)) || listaBases.find((b) => item.nome.includes(b)) || null;
     const p = item.props;
     const filtros = [];
     // a arma entra pelo DPS e a armadura pela defesa
@@ -634,13 +652,22 @@ function criar(opcoes = {}) {
   // opc.aviso: recebe { fila } / { espera } enquanto a busca do trade espera a vez (ver emFila)
   // nome e base como estão no jogo (em português, se o jogo for); nomeEn = o nome em inglês, que é o do poe.ninja
   const resumoItem = (i) => ({ nome: i.nomeTela || i.nome, base: i.baseTela || i.base, nomeEn: i.nome, raridade: i.raridade, classe: i.classe, pilha: i.pilha, corrompido: i.corrompido, ficha: fichas.fazer(i) });
+  // Ctrl+C repetido no mesmo item enquanto a busca roda: devolve a mesma promessa, sem buscar de novo
+  const emCurso = new Map();
   async function precificar(texto, opc = {}) {
+    const rodando = emCurso.get(texto);
+    if (rodando) return rodando;
+    const p = precificarUm(texto, opc);
+    emCurso.set(texto, p);
+    try { return await p; } finally { emCurso.delete(texto); }
+  }
+  async function precificarUm(texto, opc = {}) {
     const item = analisar(texto);
     if (!item) return null;
     pt.traduzirNomes(item);
     const chave = texto;
     const c = cacheRes.get(chave);
-    if (c && Date.now() - c.em < 3 * 60000) return c.r;
+    if (c && Date.now() - c.em < 15 * 60000) return c.r;
     const r = { item: resumoItem(item), em: Date.now() };
     try {
       await carregarTroca();
@@ -672,7 +699,7 @@ function criar(opcoes = {}) {
     }
     guardarHistorico(texto, r);
     if (!r.erro) cacheRes.set(chave, { em: Date.now(), r });
-    if (cacheRes.size > 60) cacheRes.delete(cacheRes.keys().next().value);
+    if (cacheRes.size > 120) cacheRes.delete(cacheRes.keys().next().value);
     return r;
   }
 
@@ -823,6 +850,9 @@ function criar(opcoes = {}) {
     // a moeda dos preços: 'divine', 'chaos', 'exalted' ou null (automática)
     moeda: () => moeda, usarMoeda: (m) => { moeda = MOEDAS.includes(m) ? m : null; cacheRes.clear(); },
     liga: () => liga, ligaFixa: () => ligaFixa, acharLiga, ligas, trocarLiga, carregarTroca,
+    // esquenta tudo que o 1º Ctrl+C precisa, em paralelo e em segundo plano: o atraso do download
+    // (poe.ninja + stats/bases do trade, ou o disco se estiver vencido) não cai na primeira busca
+    aquecer: () => Promise.allSettled([carregarTroca(), carregarStats(), carregarStatsPt(), carregarBases()]),
     // o endereço da busca pra abrir no navegador; null = código que não dá pra abrir
     urlBusca: (id) => {
       if (!ID_BUSCA.test(String(id || ''))) return null;

@@ -1811,7 +1811,7 @@ function iniciar() {
       carregarLigas();
       if (!MODO_PRINT) depoisDeAtualizar();
       if (VE_VERSAO) { primeiraVersao(); setInterval(verVersao, 3 * 3600000); }
-      preco.carregarTroca().catch(() => {}); // já deixa os preços do poe.ninja prontos pro 1º Ctrl+C
+      preco.aquecer().catch(() => {}); // já deixa poe.ninja + stats/bases prontos pro 1º Ctrl+C (sem o atraso cair na busca)
     });
 
     if (MODO_PRINT) return;

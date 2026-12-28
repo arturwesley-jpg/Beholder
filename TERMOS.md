@@ -1,6 +1,6 @@
 # Termos de uso do Olho de Gato
 
-Versão 1, de 23 de dezembro de 2026.
+Versão 2, de 26 de dezembro de 2026. O que mudou: o item 2 agora fala das buscas salvas.
 
 Ao clicar em **Li e aceito**, ou ao usar o programa, você concorda com o que está aqui. Se não concorda, não use e desinstale.
 
@@ -11,6 +11,8 @@ A decisão de usar o Olho de Gato é sua. O autor (Buzi) e quem ajuda no projeto
 ## 2. A GGG não aprova nenhum programa de terceiros
 
 O Olho de Gato foi feito para seguir a [política da GGG para programas de terceiros](https://www.pathofexile.com/developer/docs): cada tecla que você aperta faz uma leitura só, e ele não lê a tela sozinho.
+
+A partir da versão 1.4.0 existem as **buscas salvas**, e essa é a única hora em que ele aperta tecla no jogo: você clica numa busca, e ele abre a caixa de procurar (Ctrl+F), cola o seu texto (Ctrl+V) e confirma (Enter). Uma vez por clique, só com o jogo na frente. A política da GGG pede que um macro seja acionado por você e faça uma ação só, e a busca foi feita desse jeito, mas a GGG não publicou uma resposta sobre este caso. O programa vem sem nenhuma busca salva. Se não quiser correr esse risco, não use essa função: o resto funciona igual.
 
 Mesmo assim, a GGG não aprovou, não testou e não recomenda este programa. Quem decide sobre a sua conta é ela, pelos [termos de uso do jogo](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy), e as regras podem mudar a qualquer momento. **Ninguém pode prometer risco zero.** Na dúvida, não use.
 

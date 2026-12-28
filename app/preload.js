@@ -17,6 +17,15 @@ contextBridge.exposeInMainWorld('olho', {
   trocarTecla: (id, tecla) => ipcRenderer.invoke('trocar-tecla', id, tecla),
   fecharTeclas: () => ipcRenderer.send('fechar-teclas'),
   aoTeclas: (f) => ipcRenderer.on('teclas', (_e, d) => f(d)),
+  // buscas salvas (regex da caixa de procurar do jogo) e a janela delas
+  buscas: () => ipcRenderer.invoke('buscas'),
+  salvarBuscas: (l) => ipcRenderer.invoke('salvar-buscas', l),
+  fecharBuscas: () => ipcRenderer.send('fechar-buscas'),
+  abrirGerador: () => ipcRenderer.send('abrir-gerador'),
+  aoBuscas: (f) => ipcRenderer.on('buscas', (_e, d) => f(d)),
+  aoBuscaFeita: (f) => ipcRenderer.on('busca-feita', (_e, d) => f(d)),
+  // "é o que eu uso": guarda os números do item pra comparar com os próximos (null = esquecer o dessa classe)
+  equipar: (classe, ficha) => ipcRenderer.invoke('equipar', classe, ficha),
   novidadeLida: () => ipcRenderer.send('novidade-lida'),
   // cartão "saiu versão nova"
   atualizarInfo: () => ipcRenderer.invoke('atualizar-info'),

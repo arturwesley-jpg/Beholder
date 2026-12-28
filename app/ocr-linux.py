@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Olho de Gato no Linux: mesmo protocolo do app/ocr.ps1, mas lendo a tela com o Spectacle (KDE)
+# Beholder no Linux: mesmo protocolo do app/ocr.ps1, mas lendo a tela com o Spectacle (KDE)
 # ou o gpu-screen-recorder (GNOME e outros) e o texto com o tesseract. Só olha os pixels da tela, como um print. Não lê a memória do jogo,
 # não aperta tecla e não clica.
 # Protocolo: uma linha por pedido no stdin, uma linha JSON por resposta no stdout.

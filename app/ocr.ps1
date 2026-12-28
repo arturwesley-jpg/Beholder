@@ -1,4 +1,4 @@
-﻿# Olho de gato: lê o texto do painel de missões que o jogo mostra na tela (OCR do próprio Windows).
+﻿# Beholder: lê o texto do painel de missões que o jogo mostra na tela (OCR do próprio Windows).
 # Só olha os pixels da tela, como um print. Não lê a memória do jogo, não aperta tecla e não clica.
 # Protocolo: uma linha por pedido no stdin, uma linha JSON por resposta no stdout.
 #   captura X Y L A [mx my ml ma] -> a ÚNICA foto da tela: guarda a imagem na memória (pinta de preto a região m*, a do

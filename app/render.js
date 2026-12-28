@@ -1,4 +1,4 @@
-/* Olho de gato: tela do overlay. Os dados de cada área ficam em dados/ato1.js a ato6.js */
+/* Beholder: tela do overlay. Os dados de cada área ficam em dados/ato1.js a ato6.js */
 const G = window.GUIA || { atos: {}, nomes: {}, arvore: [] };
 const $ = (id) => document.getElementById(id);
 
@@ -1474,7 +1474,7 @@ window.olho.aoInventario((d) => {
   invAtual = d;
   if (aba === 'precos') render(false);
 });
-window.olho.aoAviso((msg, ms) => toast(`<b>Olho de Gato</b><br>${esc(msg)}`, 'dica', ms || 14000));
+window.olho.aoAviso((msg, ms) => toast(`<b>Beholder</b><br>${esc(msg)}`, 'dica', ms || 14000));
 // Ctrl+Shift+E com o painel fechado ou na aba Atos: se não achou a lista, avisa (senão parece que não fez nada)
 window.olho.aoTelaAviso((msg) => { if (!(aba === 'precos' && !modo.recolhido)) toast(`<b>Preços na tela</b><br>${esc(msg)}`, 'dica', 6000); });
 window.olho.inicio().then(async (s) => {
@@ -1494,8 +1494,8 @@ window.olho.inicio().then(async (s) => {
   render(true);
   if (!ehPrint) {
     if (s.primeira) {
-      toast('<b>Bem-vindo ao Olho de Gato</b><br>1. Deixe o PoE2 em <b>Windowed Fullscreen</b> (Options › Graphics › Display Mode).<br>2. Passe o mouse num item e aperte <b>Ctrl+C</b> pra ver o preço.<br>3. O menu fica no <b>olho perto do relógio</b> do Windows (botão direito).', '', 40000);
-    } else toast('<b>O Olho de Gato está de olho</b><br><b>Arraste</b> pelo topo e <b>clique</b> nas tarefas pra marcar.', '', 9000);
+      toast('<b>Bem-vindo ao Beholder</b><br>1. Deixe o PoE2 em <b>Windowed Fullscreen</b> (Options › Graphics › Display Mode).<br>2. Passe o mouse num item e aperte <b>Ctrl+C</b> pra ver o preço.<br>3. O menu fica no <b>olho perto do relógio</b> do Windows (botão direito).', '', 40000);
+    } else toast('<b>O Beholder está de olho</b><br><b>Arraste</b> pelo topo e <b>clique</b> nas tarefas pra marcar.', '', 9000);
     const r = acharArea(est.area, est.nome);
     avisoAtoAnterior(r ? r.ato : atoAtual());
   }

@@ -1,4 +1,4 @@
-// Onde a janela do Olho de Gato fica na tela, pra nada sair cortado (23/12: com o olho embaixo na tela, o painel só usava
+// Onde a janela do Beholder fica na tela, pra nada sair cortado (23/12: com o olho embaixo na tela, o painel só usava
 // o pedaço que sobrava abaixo dele e cortava o resto). Só contas, sem Electron: o main.js, o render.js e o teste usam daqui.
 //
 // A ÂNCORA é o lugar do OLHO. Ela só muda quando a pessoa arrasta o olho; a janela anda em volta dela.

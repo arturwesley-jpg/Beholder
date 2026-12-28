@@ -1,14 +1,14 @@
 {
-  "name": "olho-de-gato",
-  "productName": "Olho de Gato",
-  "version": "1.4.0",
-  "description": "Overlay do Path of Exile 2 em português: guia dos Atos, preço com Ctrl+C, preços no inventário e na Expedição.",
+  "name": "beholder",
+  "productName": "Beholder",
+  "version": "2.0.0",
+  "description": "Overlay do Path of Exile 2 em português: guia dos Atos, guia de build por nível, preço com Ctrl+C, preços no inventário e na Expedição.",
   "main": "app/main.js",
-  "author": "Buzi",
+  "author": "arturwesley-jpg e saironbusatto, em cima do Olho de Gato, de Buzi",
   "license": "SEE LICENSE IN LICENCA.md",
   "private": true,
-  "homepage": "https://github.com/lbfpalmieri/olho-de-gato",
-  "repository": { "type": "git", "url": "https://github.com/lbfpalmieri/olho-de-gato.git" },
+  "homepage": "https://github.com/arturwesley-jpg/olho-de-gato",
+  "repository": { "type": "git", "url": "https://github.com/arturwesley-jpg/olho-de-gato.git" },
   "scripts": {
     "start": "electron .",
     "instalador": "electron-builder --win --x64 --publish never"
@@ -19,9 +19,9 @@
     "electron-builder": "26.18.0"
   },
   "build": {
-    "appId": "buzi.olhodegato",
-    "productName": "Olho de Gato",
-    "copyright": "Buzi",
+    "appId": "beholder.poe2",
+    "productName": "Beholder",
+    "copyright": "Beholder. Base: Olho de Gato, (c) 2026 Buzi",
     "asar": false,
     "electronLanguages": ["pt-BR", "en-US"],
     "files": [
@@ -58,13 +58,13 @@
       "perMachine": false,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Olho de Gato",
+      "shortcutName": "Beholder",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
       "installerLanguages": ["pt_BR"],
       "language": "1046",
-      "artifactName": "Olho-de-Gato-Instalador.exe"
+      "artifactName": "Beholder-Instalador.exe"
     },
-    "portable": { "artifactName": "Olho-de-Gato-Portatil.exe" }
+    "portable": { "artifactName": "Beholder-Portatil.exe" }
   }
 }

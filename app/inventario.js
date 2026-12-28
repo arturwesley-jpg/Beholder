@@ -1,4 +1,4 @@
-// Olho de gato: preço de moeda, runa, ômen etc. no INVENTÁRIO, pelo desenho (ícone) de cada casa.
+// Beholder: preço de moeda, runa, ômen etc. no INVENTÁRIO, pelo desenho (ícone) de cada casa.
 // Só olha os pixels da tela (como um print): compara cada casa do inventário com os ícones oficiais do site de
 // trade (os mesmos do jogo) e acha qual item é. Não lê a memória do jogo, não aperta tecla e não clica.
 // Item raro não dá pra saber pelo desenho (o preço depende dos mods): pra ele, passe o mouse e aperte Ctrl+C.
@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { lerPng } = require('./png.js');
 
-const UA = `OlhoDeGato/${require('../package.json').version} (+https://github.com/lbfpalmieri/olho-de-gato)`; // sem acento: com o "ç" o site do trade recusava (403) e o inventário ficava sem ícones
+const UA = `Beholder/${require('../package.json').version} (+https://github.com/arturwesley-jpg/olho-de-gato)`; // sem acento: com o "ç" o site do trade recusava (403) e o inventário ficava sem ícones
 const STATIC = 'https://www.pathofexile.com/api/trade2/data/static';
 const CDN = 'https://web.poecdn.com';
 const N = 16; // cada casa vira uma miniatura N x N pra comparar

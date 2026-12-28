@@ -1,4 +1,4 @@
-// Olho de gato: desenha o preço ao lado de cada linha que o leitor de tela achou (lista da Expedição).
+// Beholder: desenha o preço ao lado de cada linha que o leitor de tela achou (lista da Expedição).
 // Recebe [{ x, y, b, r, txt, unitTxt, qtd, melhor }] em pixels desta janela (que cobre só o pedaço da lista);
 // o preço fica logo antes do texto "Nx Nome".
 // Inventário: recebe "casas" [{ k, x, b, s, txt, melhor, duvida, cada, cc, nada, pendente, raridade, aj }] e "grade"

@@ -73,7 +73,7 @@ def quem(janela):
     classe = str(propriedade(janela, 'WM_CLASS') or '').lower()
     if JOGO in classe or 'pathofexile' in classe:
         return 'jogo'
-    return 'olho' if 'olho' in classe else 'outro'
+    return 'olho' if 'beholder' in classe else 'outro'
 
 
 def area(janela):

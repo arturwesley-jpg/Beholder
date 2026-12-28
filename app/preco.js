@@ -1,4 +1,4 @@
-// Olho de gato: price check.
+// Beholder: price check.
 // Você passa o mouse no item e aperta Ctrl+C: o próprio jogo copia o texto do item. Este módulo lê esse texto
 // e busca o preço no poe.ninja (moedas, runas, ômens, únicos...) ou no site de trade oficial (itens raros).
 // Não lê a memória do jogo, não aperta tecla e não clica em nada.
@@ -8,7 +8,7 @@ const path = require('path');
 const pt = require('./idioma-pt.js');
 const fichas = require('./ficha.js');
 
-const UA = `OlhoDeGato/${require('../package.json').version} (+https://github.com/lbfpalmieri/olho-de-gato)`;
+const UA = `Beholder/${require('../package.json').version} (+https://github.com/arturwesley-jpg/olho-de-gato)`;
 const NINJA = 'https://poe.ninja/poe2/api';
 const TRADE = 'https://www.pathofexile.com/api/trade2';
 const TRADE_PT = 'https://br.pathofexile.com/api/trade2'; // a mesma lista de mods, em português

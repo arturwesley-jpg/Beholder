@@ -131,6 +131,25 @@ Não tem instalador: rode pelo código, com o jogo na Steam (Proton).
 
 O `--ozone-platform=x11` é preciso no Wayland: sem ele o painel não fica por cima do jogo nem recebe os atalhos.
 
+### No Bazzite
+
+O sistema é protegido e não aceita `dnf install`. Use o `brew`, que já vem nele. No **modo desktop**, abra o terminal:
+
+```bash
+brew install node tesseract imagemagick xdotool
+git clone https://github.com/arturwesley-jpg/olho-de-gato.git
+cd olho-de-gato
+npm install
+npx electron --ozone-platform=x11 .
+```
+
+- **Próximas vezes:** entre na pasta `olho-de-gato` e rode só a última linha. Deixe o terminal aberto enquanto joga.
+- **Atualizar:** feche o Olho de Gato e, na pasta dele, rode `git pull` e `npm install`.
+- **Leitura da tela:** no KDE, confira se o Spectacle está instalado (`which spectacle`). No GNOME, confira o `gpu-screen-recorder`.
+- **Modo de jogo** (tela do Steam Deck): o painel não foi feito pra ele. Jogue pelo modo desktop.
+
+Este passo a passo ainda não foi testado num Bazzite. Algo falhou? Veja [Achei um erro](#achei-um-erro).
+
 ## É seguro?
 
 O código inteiro está nesta página, para quem quiser conferir.

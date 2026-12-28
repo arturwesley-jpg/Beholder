@@ -100,11 +100,18 @@ body.print { background: radial-gradient(circle at 70% 25%, #2e2418 0%, #15100b 
 /* ---------- topo ---------- */
 .topo { display: flex; align-items: center; gap: 8px; position: relative; z-index: 3; padding: 1px 2px 0; }
 .mover .topo { -webkit-app-region: drag; cursor: move; }
-.olho { width: 38px; height: 24px; flex: none; filter: drop-shadow(0 0 5px rgba(255, 170, 60, .55)); }
+.olho { width: 38px; height: 32px; flex: none; filter: drop-shadow(0 0 5px rgba(255, 170, 60, .55)); }
 .globo { transform: translateX(var(--olhar, 0px)); transition: transform .45s cubic-bezier(.3, .8, .3, 1); }
-.pupila { transform-origin: 32px 20px; animation: pupila 7s ease-in-out infinite; }
+.pupila { transform-origin: 32px 30px; animation: pupila 7s ease-in-out infinite; }
 @keyframes pupila { 0%, 100% { transform: scaleX(1); } 45% { transform: scaleX(2.6); } 55% { transform: scaleX(2.6); } }
-.palpebra { transform-origin: 32px 0; transform: scaleY(0); animation: piscar 5.5s infinite; }
+.palpebra { transform-origin: 32px 8px; transform: scaleY(0); animation: piscar 5.5s infinite; }
+/* Beholder: pedúnculos balançam, boca abre com a pupila — mesmos ciclos de pupila/piscar acima */
+.talo { transform-box: fill-box; transform-origin: 50% 100%; animation: balancaTalo 2.8s ease-in-out infinite; }
+.talo.t2 { animation-delay: -.7s; } .talo.t3 { animation-delay: -1.3s; }
+.talo.t4 { animation-delay: -1.9s; } .talo.t5 { animation-delay: -.4s; }
+@keyframes balancaTalo { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.bocaD { transform-box: fill-box; transform-origin: 50% 0%; animation: bocaD 7s ease-in-out infinite; }
+@keyframes bocaD { 0%, 40%, 60%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.25); } }
 @keyframes piscar { 0%, 91%, 100% { transform: scaleY(0); } 94% { transform: scaleY(.5); } 95.5% { transform: scaleY(.5); } }
 .marca { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
 .nome-app {
@@ -162,7 +169,11 @@ body.recolhido .bolha::before {
   background: conic-gradient(var(--missao) var(--p), #3a2c1a var(--p));
   -webkit-mask: radial-gradient(circle, transparent 27px, #000 28px);
 }
-.bolha .olho { width: 40px; height: 25px; margin-top: -8px; }
+.bolha .olho { width: 42px; height: 35px; margin-top: -10px; }
+/* GIF do Beholder (Tenor): substitui o desenho SVG na bolha e no topo; .olho mantem brilho/endgame */
+.olho-gif { object-fit: contain; border-radius: 50%; }
+.bolha .olho-gif { width: 68px; height: 50px; margin-top: -14px; }
+.topo .olho-gif { width: 58px; height: 43px; }
 .bolha-pct { position: absolute; bottom: 9px; font-family: var(--sc); font-size: 11.5px; color: var(--ouro); text-shadow: 0 1px 0 #000; }
 .bolha:hover { box-shadow: 0 0 0 1px #000, 0 6px 16px rgba(0, 0, 0, .7), 0 0 18px rgba(255, 190, 90, .6); }
 /* endgame (já nos mapas do Atlas): sem a %; anel de ouro girando devagar, 4 brilhos como a bússola do Atlas, olho no meio */
@@ -183,7 +194,7 @@ body.recolhido .bolha.endgame::after {
     radial-gradient(circle at 2.5px 50%, #fff6d8 1.6px, transparent 2.6px),
     radial-gradient(circle at calc(100% - 2.5px) 50%, #fff6d8 1.6px, transparent 2.6px);
 }
-.bolha.endgame .olho { width: 44px; height: 28px; margin-top: 0; animation: olhoBrilha 3.6s ease-in-out infinite; }
+.bolha.endgame .olho { width: 46px; height: 39px; margin-top: 0; animation: olhoBrilha 3.6s ease-in-out infinite; }
 .bolha.endgame:hover { box-shadow: 0 0 0 1px #000, 0 6px 16px rgba(0, 0, 0, .7), 0 0 22px rgba(255, 190, 90, .75); }
 @keyframes anelGira { to { transform: rotate(360deg); } }
 @keyframes olhoBrilha {

@@ -149,8 +149,11 @@ function pctAto(atoN) {
   return { f, n: ts.length, p: Math.round((100 * f) / ts.length) };
 }
 
+// de quem é o prog que está na memória. Ao abrir o programa, o personagem é reconhecido antes de o progresso dele chegar:
+// salvar nessa hora apagaria as marcações
+let dono = null;
 function salvarProg() {
-  if (ehPrint) return;
+  if (ehPrint || dono !== (est.perso || 'padrao')) return;
   window.olho.salvarProgresso(est.perso || 'padrao', prog);
 }
 // trocar de personagem manda dois avisos seguidos: o segundo espera a mesma leitura, senão gravaria o progresso de um no outro
@@ -162,6 +165,7 @@ function carregarProg() {
 }
 async function lerProg(p) {
   const d = (await window.olho.progresso(p)) || {};
+  dono = p;
   prog = { feitos: d.feitos || {}, atual: {}, endgame: !!d.endgame, build: LB.limpar(d.build) };
   // "passo atual" de cada missão: a chave antiga era só a missão ("main"); agora é "ato:missão"
   for (const [k, v] of Object.entries(d.atual || {})) {

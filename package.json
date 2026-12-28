@@ -1,7 +1,7 @@
 {
   "name": "beholder",
   "productName": "Beholder",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Overlay do Path of Exile 2 em português: guia dos Atos, guia de build por nível, preço com Ctrl+C, preços no inventário e na Expedição.",
   "main": "app/main.js",
   "author": "arturwesley-jpg e saironbusatto, em cima do Olho de Gato, de Buzi",

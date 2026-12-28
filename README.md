@@ -121,6 +121,16 @@ O resto fica no menu: botão direito no olho, perto do relógio do Windows. Lá 
 - Jogo em **inglês** ou **português**. A leitura das missões na tela (Ctrl+Shift+Q) só funciona com o jogo em inglês; em português, marque as tarefas com um clique.
 - Internet, para buscar os preços.
 
+## No Linux
+
+Não tem instalador: rode pelo código, com o jogo na Steam (Proton).
+
+1. Instale `python3`, `tesseract` (com o idioma inglês), `ImageMagick` e `xdotool`. Pra ler a tela: `spectacle` no KDE, ou `gpu-screen-recorder` no GNOME.
+2. Na pasta do projeto: `npm install` e depois `npx electron --ozone-platform=x11 .`
+3. No KDE, se o painel ficar atrás do jogo, importe `linux/olho-de-gato.kwinrules` em Configurações › Regras de janela.
+
+O `--ozone-platform=x11` é preciso no Wayland: sem ele o painel não fica por cima do jogo nem recebe os atalhos.
+
 ## É seguro?
 
 O código inteiro está nesta página, para quem quiser conferir.

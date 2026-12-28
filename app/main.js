@@ -100,15 +100,30 @@ function iniciar() {
   let areaJogo = null;
   function jogoPx() {
     if (areaJogo) return areaJogo;
-    return screen.dipToScreenRect(null, screen.getPrimaryDisplay().bounds);
+    return dipParaPx(screen.getPrimaryDisplay().bounds);
   }
   // as medidas do jogo foram tiradas em 1080p e crescem com a altura da tela
   const escalaDe = (J) => J.height / 1080;
   const mousePx = () => screen.dipToScreenPoint(screen.getCursorScreenPoint());
   // a janela que cobre o pedaço r da tela: a posição dela (Electron), o zoom (1 px da página = 1 px de uma tela de
   // 1080p, em qualquer monitor) e as funções que levam um ponto da tela pra dentro da página
+  // Linux: screen.dipToScreenRect e screen.screenToDipRect só existem no Windows; o resto converte pela escala do monitor
+  function dipParaPx(r, w) {
+    if (screen.dipToScreenRect) return screen.dipToScreenRect(w || null, r);
+    const s = screen.getDisplayMatching(r).scaleFactor || 1;
+    return { x: Math.round(r.x * s), y: Math.round(r.y * s), width: Math.round(r.width * s), height: Math.round(r.height * s) };
+  }
+  function pxParaDip(r, w) {
+    if (screen.screenToDipRect) return screen.screenToDipRect(w || null, r);
+    const d = screen.getAllDisplays().find((dd) => {
+      const s = dd.scaleFactor || 1;
+      return r.x >= dd.bounds.x * s && r.x < (dd.bounds.x + dd.bounds.width) * s && r.y >= dd.bounds.y * s && r.y < (dd.bounds.y + dd.bounds.height) * s;
+    }) || screen.getPrimaryDisplay();
+    const s = d.scaleFactor || 1;
+    return { x: Math.round(r.x / s), y: Math.round(r.y / s), width: Math.round(r.width / s), height: Math.round(r.height / s) };
+  }
   function encaixar(r, escala) {
-    const area = screen.screenToDipRect(null, { x: Math.floor(r.x), y: Math.floor(r.y), width: Math.ceil(r.width), height: Math.ceil(r.height) });
+    const area = pxParaDip({ x: Math.floor(r.x), y: Math.floor(r.y), width: Math.ceil(r.width), height: Math.ceil(r.height) });
     const o = screen.dipToScreenPoint({ x: area.x, y: area.y });
     const sf = screen.getDisplayMatching(area).scaleFactor || 1;
     return { area, zoom: escala / sf, px: (x) => (x - o.x) / escala, py: (y) => (y - o.y) / escala };
@@ -122,7 +137,7 @@ function iniciar() {
   // soVisivel = só o que aparece (recolhido, a janela é maior que a bolinha)
   function tapar(soVisivel) {
     if (!win || win.isDestroyed() || !win.isVisible()) return null;
-    return screen.dipToScreenRect(win, soVisivel ? aVista() : win.getBounds());
+    return dipParaPx(soVisivel ? aVista() : win.getBounds(), win);
   }
   // o pedaço da janela que aparece de verdade (recolhido, ela é maior que a bolinha e o resto é transparente)
   function aVista() {
@@ -130,6 +145,18 @@ function iniciar() {
     if (!c) return b;
     const x = b.x + Math.floor(c.x), y = b.y + Math.floor(c.y);
     return { x, y, width: Math.max(1, Math.min(b.x + b.width - x, Math.ceil(c.w))), height: Math.max(1, Math.min(b.y + b.height - y, Math.ceil(c.h))) };
+  }
+  // Linux/X11: a janela inteira fica interativa, mas só a parte visível (olho, painel, aviso) deve pegar clique.
+  // setShape recorta a janela (e a área de entrada do X11) nesse retângulo; o resto continua passando pro jogo.
+  function formaVisivel() {
+    if (process.platform !== 'linux' || !win || win.isDestroyed() || MODO_PRINT) return;
+    try {
+      if (mover || !caixaVisivel) { win.setShape([]); return; }
+      const b = win.getBounds(), c = caixaVisivel, folga = 8;
+      const x = Math.max(0, Math.floor(c.x) - folga), y = Math.max(0, Math.floor(c.y) - folga);
+      const width = Math.min(b.width - x, Math.ceil(c.w) + 2 * folga), height = Math.min(b.height - y, Math.ceil(c.h) + 2 * folga);
+      if (width > 0 && height > 0) win.setShape([{ x, y, width, height }]);
+    } catch {}
   }
   // tamanho do painel (menu): 1 = normal
   const tamanho = () => (MODO_PRINT ? 1 : Math.max(0.7, Math.min(2, +cfg.tamanho || 1)));
@@ -149,6 +176,17 @@ function iniciar() {
   let logDoJogo = null; // pelo caminho do programa do jogo (app\clip.ps1): acha em qualquer pasta
   function candidatos() {
     const c = [];
+    if (process.platform !== 'win32') {
+      const h = os.homedir();
+      try {
+        const v = fs.readFileSync(path.join(h, '.local/share/Steam/steamapps/libraryfolders.vdf'), 'utf8');
+        for (const m of v.matchAll(/"path"\s+"([^"]+)"/g)) c.push(path.join(m[1], 'steamapps/common/Path of Exile 2/logs/Client.txt'));
+      } catch {}
+      for (const lib of ['.local/share/Steam', '.steam/steam']) {
+        c.push(path.join(h, lib, 'steamapps/common/Path of Exile 2/logs/Client.txt'));
+        c.push(path.join(h, lib, 'steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2/logs/Client.txt'));
+      }
+    }
     const steam = ['C:\\Program Files (x86)\\Steam', 'C:\\Program Files\\Steam'];
     for (const r of steam) {
       c.push(path.join(r, 'steamapps', 'common', 'Path of Exile 2', 'logs', 'Client.txt'));
@@ -279,7 +317,10 @@ function iniciar() {
 
   // ---------- jogo aberto? ----------
   function checarJogo() {
-    execFile(path.join(SYS32, 'tasklist.exe'), ['/FO', 'CSV', '/NH'], { windowsHide: true, maxBuffer: 4 * 1024 * 1024 }, (e, out) => {
+    const lista = process.platform === 'win32'
+      ? (cb) => execFile(path.join(SYS32, 'tasklist.exe'), ['/FO', 'CSV', '/NH'], { windowsHide: true, maxBuffer: 4 * 1024 * 1024 }, cb)
+      : (cb) => execFile('pgrep', ['-af', 'PathOfExile.*\\.exe'], { maxBuffer: 4 * 1024 * 1024 }, cb); // Linux: tasklist não existe
+    lista((e, out) => {
       const on = /PathOfExile/i.test(out || '');
       if (on !== jogoAberto) {
         jogoAberto = on; estado.jogo = on; enviar('jogo');
@@ -303,7 +344,10 @@ function iniciar() {
     if (!win || win.isDestroyed() || MODO_PRINT) return;
     const mostrar = visivel && !preso() && (jogoAberto !== false || mover || Date.now() < mostrarAte);
     if (mostrar && !win.isVisible()) { win.showInactive(); win.setAlwaysOnTop(true, 'screen-saver'); }
-    if (!mostrar && win.isVisible()) { win.hide(); if (!visivel) pararTudo(); }
+    // Linux/X11: win.hide() causa estado IsUnMapped e trava overlay; mantém visível e usa recolhido/altura.
+    if (process.platform !== 'linux') {
+      if (!mostrar && win.isVisible()) { win.hide(); if (!visivel) pararTudo(); }
+    }
   }
 
   function enviar(tipo) {
@@ -319,7 +363,9 @@ function iniciar() {
   // Ctrl+Shift+E (preços) e Ctrl+Shift+Q (missões). teste\regra-teste.js confere isso no código e no leitor.
   // filaOcr: quem espera cada resposta, na ordem dos pedidos (o leitor responde uma linha por pedido, na mesma ordem)
   let ocr = null, ocrPronto = false, filaOcr = [], semLeitor = false;
-  const SEM_LEITOR = 'O Windows deste PC está sem o leitor de texto. Em Configurações › Hora e idioma › Idioma e região, adicione o idioma English (United States).';
+  const SEM_LEITOR = process.platform === 'win32'
+    ? 'O Windows deste PC está sem o leitor de texto. Em Configurações › Hora e idioma › Idioma e região, adicione o idioma English (United States).'
+    : 'Este PC está sem o leitor de texto (tesseract com o idioma inglês). Instale o tesseract para ler a tela.';
   let avisouLeitor = false;
   function avisar(msg, ms) { if (win && !win.isDestroyed()) win.webContents.send('aviso', msg, ms); }
   // abre a busca no navegador (o site de trade oficial), pra você ajustar o filtro e comprar. Sempre avisa na tela:
@@ -334,10 +380,12 @@ function iniciar() {
   }
   const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
   function ocrIniciar() {
-    if (ocr || MODO_PRINT || process.platform !== 'win32') return;
+    if (ocr || MODO_PRINT) return;
     let o;
     try {
-      o = spawn(POWERSHELL, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'ocr.ps1')], { windowsHide: true });
+      o = process.platform === 'linux'
+        ? spawn('python3', [path.join(__dirname, 'ocr-linux.py')], { stdio: ['pipe', 'pipe', 'ignore'] })
+        : spawn(POWERSHELL, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'ocr.ps1')], { windowsHide: true });
     } catch { return; }
     ocr = o; ocrPronto = false; filaOcr = [];
     let buf = '';
@@ -351,7 +399,7 @@ function iniciar() {
         let j; try { j = JSON.parse(l); } catch { continue; }
         if (j.pronto) {
           ocrPronto = true;
-          semLeitor = !j.idioma; // Windows sem nenhum leitor de texto instalado (raro): o resto do programa segue
+          semLeitor = !j.idioma; // PC sem o leitor de texto: o resto do programa segue
           if (semLeitor && !avisouLeitor) { avisouLeitor = true; avisar(SEM_LEITOR); }
           continue;
         }
@@ -359,7 +407,7 @@ function iniciar() {
         if (f) f(j, j.ok ? [].concat(j.linhas || []).filter((x) => x && x.t) : []);
       }
     });
-    o.stderr.on('data', () => {});
+    if (o.stderr) o.stderr.on('data', () => {});
     o.stdin.on('error', () => {});
     o.on('error', () => {});
     o.on('exit', () => { if (ocr === o) { ocr = null; ocrPronto = false; soltarFila(); } });
@@ -389,7 +437,7 @@ function iniciar() {
     ocrIniciar();
     const ini = Date.now();
     while (ocr && !ocrPronto && Date.now() - ini < 9000) await dormir(100);
-    if (!ocr || !ocrPronto) return { erro: 'o leitor de tela do Windows não abriu: aperte de novo' };
+    if (!ocr || !ocrPronto) return { erro: 'o leitor de tela não abriu: aperte de novo' };
     if (novRelogio) fecharNovidade(); // o recado da atualização não pode sair na foto
     // os avisos do olho saem da frente antes da foto (um deles tapava as primeiras linhas da lista)
     const avisosFora = (sim) => { if (win && !win.isDestroyed()) win.webContents.send('foto', sim); };
@@ -443,6 +491,11 @@ function iniciar() {
     if (AMB.OLHO_DEBUG) try { fs.appendFileSync(AMB.OLHO_DEBUG, `preco: Ctrl+C ${it ? `${it.raridade} ${it.nome}` : 'não é item'}\n`); } catch {}
     if (!it) return;
     mostrarAte = Math.max(mostrarAte, Date.now() + 30000);
+    if (process.platform === 'linux') { // lá o painel não se esconde (aplicarVisibilidade): o preço abre o que estava recolhido
+      visivel = true;
+      if (cfg.recolhido) { cfg.recolhido = false; salvarCfg(); }
+      mandarModo();
+    }
     aplicarVisibilidade();
     const itemCurto = { nome: it.nome, base: it.base, raridade: it.raridade, pilha: it.pilha, ficha: fichas.fazer(it) };
     enviarPreco({ estado: 'buscando', item: itemCurto });
@@ -468,7 +521,9 @@ function iniciar() {
   let avisouIdioma = 0;
   function vigiarClipboard() {
     if (clipProc || saindo) return;
-    const p = spawn(POWERSHELL, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'clip.ps1'), '-Pai', String(process.pid)], { windowsHide: true });
+    const p = process.platform === 'linux'
+      ? spawn('python3', [path.join(__dirname, 'clip-linux.py')], { stdio: ['ignore', 'pipe', 'ignore'] })
+      : spawn(POWERSHELL, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'clip.ps1'), '-Pai', String(process.pid)], { windowsHide: true });
     clipProc = p;
     let buf = '';
     p.stdout.on('data', (d) => {
@@ -955,7 +1010,7 @@ function iniciar() {
 
   // ---------- janela ----------
   function posInicial() {
-    const area = (areaJogo ? screen.getDisplayMatching(screen.screenToDipRect(null, areaJogo)) : screen.getPrimaryDisplay()).workArea;
+    const area = (areaJogo ? screen.getDisplayMatching(pxParaDip(areaJogo)) : screen.getPrimaryDisplay()).workArea;
     let x = cfg.x, y = cfg.y;
     const ok = typeof x === 'number' && screen.getAllDisplays().some((d) => x >= d.bounds.x - 50 && x < d.bounds.x + d.bounds.width - 60 && y >= d.bounds.y - 20 && y < d.bounds.y + d.bounds.height - 60);
     if (!ok) { x = area.x + 18; y = area.y + 90; }
@@ -1015,17 +1070,16 @@ function iniciar() {
     if (!win) return;
     if (mover) {
       lugarAntes = win.getPosition();
-      win.setIgnoreMouseEvents(false);
-      win.setFocusable(true);
+      if (process.platform !== 'linux') { win.setIgnoreMouseEvents(false); win.setFocusable(true); }
     } else {
-      win.setIgnoreMouseEvents(true, { forward: true });
-      win.setFocusable(false);
+      if (process.platform !== 'linux') { win.setIgnoreMouseEvents(true, { forward: true }); win.setFocusable(false); }
       guardarLugar(lugarAntes);
     }
     mandarModo();
     atualizarAtalhos();
     if (!mover) mostrarAte = Date.now() + 8000;
     aplicarVisibilidade();
+    formaVisivel();
     montarMenu();
   }
 
@@ -1302,7 +1356,7 @@ function iniciar() {
   // tela pequena (ou com o Windows ampliado): a janela de tamanho fixo encolhe inteira, em vez de sair cortada
   function encolher(w, zoom) { if (zoom < 1) w.webContents.on('dom-ready', () => { w.webContents.insertCSS(`html { zoom: ${zoom}; }`).catch(() => {}); }); }
   function abrirCartao({ pagina, titulo, larg: largN, alt: altN, aoFechar }) {
-    const d = (jogoAberto && areaJogo ? screen.getDisplayMatching(screen.screenToDipRect(null, areaJogo)) : screen.getPrimaryDisplay()).workArea;
+    const d = (jogoAberto && areaJogo ? screen.getDisplayMatching(pxParaDip(areaJogo)) : screen.getPrimaryDisplay()).workArea;
     const { zoom, width: larg, height: alt } = lugares.caber(d, largN, altN);
     const w = new BrowserWindow({
       x: Math.round(d.x + (d.width - larg) / 2), y: Math.round(d.y + Math.max(4, (d.height - alt) * 0.4)), width: larg, height: alt,
@@ -1367,7 +1421,11 @@ function iniciar() {
   function alternarVisivel() {
     if (!win) return;
     if (preso()) { verTrava(); return; }
-    visivel = !visivel;
+    if (process.platform === 'linux') { // esconder a janela trava o overlay no X11: recolhe no olho
+      visivel = true;
+      cfg.recolhido = !cfg.recolhido; salvarCfg();
+      mandarModo();
+    } else visivel = !visivel;
     if (visivel) mostrarAte = Date.now() + 30000;
     aplicarVisibilidade();
     montarMenu();
@@ -1509,12 +1567,18 @@ function iniciar() {
     win = new BrowserWindow({
       width: Math.round(LARGURA * tamanho()), height: 300, x: p.x, y: p.y,
       frame: false, transparent: true, resizable: false, alwaysOnTop: true,
-      skipTaskbar: !MODO_PRINT, focusable: false, hasShadow: false, show: false,
+      skipTaskbar: !MODO_PRINT, focusable: process.platform === 'linux' && !MODO_PRINT, hasShadow: false, show: false,
       title: 'Olho de Gato', icon: ICONE, backgroundColor: '#00000000',
       webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
     });
     win.setAlwaysOnTop(true, 'screen-saver');
-    if (!MODO_PRINT) win.setIgnoreMouseEvents(true, { forward: true });
+    if (process.platform === 'linux' && !MODO_PRINT) {
+      try { win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch {}
+    }
+    // Linux/X11: alternar ignoreMouseEvents a cada hover derruba cliques; janela fica interativa e o recorte
+    // (formaVisivel) deixa só o conteúdo visível pegar clique.
+    if (MODO_PRINT) {} else if (process.platform === 'linux') win.setIgnoreMouseEvents(false);
+    else win.setIgnoreMouseEvents(true, { forward: true });
     win.loadFile(path.join(__dirname, 'index.html'), AMB.OLHO_DEBUG ? { search: 'debug=1' } : {});
 
     // a janela cresce com o conteúdo; se passar do fim da tela, sobe (sem mudar a âncora)
@@ -1553,7 +1617,7 @@ function iniciar() {
     ipcMain.handle('teclas', listaTeclas);
     ipcMain.handle('trocar-tecla', (_e, id, nova) => trocarTecla(String(id || ''), String(nova || '')));
     ipcMain.on('fechar-teclas', () => { if (tecWin && !tecWin.isDestroyed()) tecWin.close(); });
-    ipcMain.on('caixa', (_e, c) => { if (c && isFinite(c.w) && isFinite(c.h)) caixaVisivel = { x: (+c.x || 0) * tamanho(), y: (+c.y || 0) * tamanho(), w: Math.max(20, +c.w * tamanho()), h: Math.max(20, +c.h * tamanho()) }; });
+    ipcMain.on('caixa', (_e, c) => { if (c && isFinite(c.w) && isFinite(c.h)) { caixaVisivel = { x: (+c.x || 0) * tamanho(), y: (+c.y || 0) * tamanho(), w: Math.max(20, +c.w * tamanho()), h: Math.max(20, +c.h * tamanho()) }; formaVisivel(); } });
     // "Buscar de novo" com o filtro que você ajustou no painel (ligar/desligar mods, mínimo de cada um)
     ipcMain.handle('rebuscar', async (_e, ref, ajustes) => {
       const lista = (Array.isArray(ajustes) ? ajustes : []).slice(0, 40).map((a) => ({ ativo: !!(a && a.ativo), min: a && typeof a.min === 'number' && isFinite(a.min) ? a.min : null }));
@@ -1573,11 +1637,13 @@ function iniciar() {
     // botões do painel: o mouse só "pega" no overlay em cima de um botão ou tarefa; no resto passa pro jogo
     ipcMain.on('interativo', (_e, v) => {
       if (!win || win.isDestroyed() || mover || MODO_PRINT) return;
+      if (process.platform === 'linux') return;
       if (v) win.setIgnoreMouseEvents(false); else win.setIgnoreMouseEvents(true, { forward: true });
     });
     // janela dos preços do inventário: o mouse em cima do botão da busca detalhada ou da caixinha dela
     ipcMain.on('inv-interativo', (_e, v) => {
       if (!invWin || invWin.isDestroyed() || MODO_PRINT) return;
+      if (process.platform === 'linux') return;
       if (v) invWin.setIgnoreMouseEvents(false); else invWin.setIgnoreMouseEvents(true, { forward: true });
     });
     ipcMain.on('inv-caixa', (_e, v) => { caixaDesde = v ? Date.now() : 0; });
@@ -1758,16 +1824,69 @@ function iniciar() {
     };
     atualizarAtalhos();
     win.on('moved', () => { if (mover) { guardarLugar(lugarAntes); lugarAntes = win.getPosition(); } });
+
+  // Linux/XWayland: o Wine segura XGrabPointer enquanto o jogo tem foco, comendo os cliques no overlay.
+  // Solta o grab só enquanto o cursor está sobre a parte visível do painel; fora dela o jogo retoma o grab.
+  if (process.platform === 'linux' && !MODO_PRINT) {
+    const py = [
+      'import ctypes, select, sys, time',
+      'x = ctypes.CDLL("libX11.so.6")',
+      'x.XOpenDisplay.argtypes = [ctypes.c_char_p]; x.XOpenDisplay.restype = ctypes.c_void_p',
+      'x.XDefaultRootWindow.argtypes = [ctypes.c_void_p]; x.XDefaultRootWindow.restype = ctypes.c_ulong',
+      'x.XQueryPointer.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_uint)]',
+      'x.XUngrabPointer.argtypes = [ctypes.c_void_p, ctypes.c_ulong]',
+      'x.XFlush.argtypes = [ctypes.c_void_p]',
+      'd = x.XOpenDisplay(None)',
+      'rootwin = x.XDefaultRootWindow(d)',
+      'if not d: sys.exit(1)',
+      'b = [0, 0, 0, 0]',
+      'line = sys.stdin.readline().strip(); b = list(map(int, line.split())) if line else b',
+      'root = ctypes.c_ulong(); child = ctypes.c_ulong(); rx = ctypes.c_int(); ry = ctypes.c_int(); wx = ctypes.c_int(); wy = ctypes.c_int(); mask = ctypes.c_uint()',
+      'while True:',
+      '    if select.select([sys.stdin], [], [], 0)[0]:',
+      '        line = sys.stdin.readline().strip()',
+      '        if line: b = list(map(int, line.split()))',
+      '    if x.XQueryPointer(d, rootwin, ctypes.byref(root), ctypes.byref(child), ctypes.byref(rx), ctypes.byref(ry), ctypes.byref(wx), ctypes.byref(wy), ctypes.byref(mask)):',
+      '        if b[0] <= rx.value < b[0] + b[2] and b[1] <= ry.value < b[1] + b[3]:',
+      '            x.XUngrabPointer(d, 0); x.XFlush(d)',
+      '    time.sleep(0.03)',
+    ].join('\n');
+    let grabProc = null;
+    function enviarBounds() {
+      if (!grabProc || !grabProc.stdin || !win || win.isDestroyed()) return;
+      const r = aVista(), s = screen.getDisplayMatching(r).scaleFactor || 1;
+      try { grabProc.stdin.write(`${Math.round(r.x * s)} ${Math.round(r.y * s)} ${Math.round(r.width * s)} ${Math.round(r.height * s)}\n`); } catch {}
+    }
+    try {
+      grabProc = spawn('python3', ['-c', py], { stdio: ['pipe', 'ignore', 'ignore'] });
+      enviarBounds();
+      win.on('moved', enviarBounds);
+      win.on('resize', enviarBounds);
+      win.on('show', enviarBounds);
+      const iv = setInterval(enviarBounds, 1000);
+      app.on('will-quit', () => { clearInterval(iv); try { grabProc.kill(); } catch {} });
+    } catch {}
+  }
+
     // monitor ligado, desligado ou com outra resolução: a janela volta pra dentro da tela
     let telaMudou = null;
     for (const ev of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(ev, () => { clearTimeout(telaMudou); telaMudou = setTimeout(() => { if (!mover && !arrasto) { topoAberto = null; mandarModo(); } }, 600); });
   });
 
+  // sinal Unix para atalho de desktop (Linux): kill -USR1 <pid do processo principal>
+  if (process.platform === 'linux') {
+    process.on('SIGUSR1', () => { try { if (preso()) verTrava(); else alternarVisivel(); } catch {} });
+    process.on('SIGUSR2', () => { try { if (!preso()) { alternarRecolhido(false); mostrarAte = Date.now() + 30000; aplicarVisibilidade(); if (win && !win.isDestroyed()) { win.show(); win.moveTop(); win.focus(); } } } catch {} });
+  }
   // abrir de novo mostra a janela; "--sair" fecha o que está aberto
   app.on('second-instance', (_e, argv) => {
     if (argv.includes('--sair')) { app.quit(); return; }
     if (preso()) { verTrava(); return; }
-    if (win) { visivel = true; mostrarAte = Date.now() + 30000; aplicarVisibilidade(); montarMenu(); }
+    if (!win) return;
+    if (argv.includes('--toggle')) { alternarVisivel(); return; }
+    if (argv.includes('--recolher')) { alternarRecolhido(true); return; }
+    if (argv.includes('--mostrar')) { alternarRecolhido(false); mostrarAte = Date.now() + 30000; aplicarVisibilidade(); try { win.show(); win.moveTop(); win.focus(); } catch {} return; }
+    visivel = true; mostrarAte = Date.now() + 30000; aplicarVisibilidade(); montarMenu();
   });
   app.on('will-quit', () => {
     saindo = true;

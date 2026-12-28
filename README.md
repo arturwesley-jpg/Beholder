@@ -207,11 +207,16 @@ A ideia é virar um guia completo: quem nunca jogou abre o Beholder e sabe para 
 - [x] 12 builds com guia por nível: passivas, gemas, equipamento e como jogar
 - [x] Linux, no KDE e no GNOME
 
-**Planejado** (sem data, e a ordem pode mudar)
+**Próximo**
+
+- [ ] **Setinhas no jogo** apontando onde está cada NPC, missão e chefe que dá bônus permanente, para ninguém passar direto
+
+**Depois das setinhas**
 
 - [ ] **Importar builds novas** dentro do programa, sem esperar uma versão nova
-- [ ] **Setinhas** mostrando para onde ir em cada área
-- [ ] **O que não perder:** aviso de bônus permanente, missão e chefe que valem o desvio, antes de você sair da área
+
+**Mais pra frente** (sem data, e a ordem pode mudar)
+
 - [ ] **Equipamento pela build:** dizer se o item copiado serve para a sua build e o que procurar no lugar
 - [ ] **Guia do endgame:** mapas, chefes e o que melhorar primeiro
 - [ ] Mais builds e mais dicas nas que já existem

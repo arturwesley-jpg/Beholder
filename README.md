@@ -12,7 +12,16 @@
   <a href="https://github.com/arturwesley-jpg/olho-de-gato/releases"><b>Baixar o Beholder</b></a>
 </p>
 
-O Beholder foi feito em cima do [Olho de Gato](https://github.com/lbfpalmieri/olho-de-gato), do **Buzi**. Daqui pra frente ele segue o próprio caminho: evolução do personagem e builds, sem perder o que o Olho de Gato já fazia.
+## De onde ele vem
+
+O Beholder é um fork do [Olho de Gato](https://github.com/lbfpalmieri/olho-de-gato), do **Buzi**. A base inteira é dele, e o crédito por ela também. O nosso trabalho é acrescentar coisas para a comunidade que quer aprender o jogo seguindo uma build.
+
+| Quem fez | O quê |
+|---|---|
+| **Buzi** (Olho de Gato 1.4.0) | Guia dos Atos, preço dos itens e busca na loja, preços na tela, DPS e comparação, buscas salvas, leitura da tela e das missões, visual e o olho |
+| **Artur e Sairon** (Beholder) | Aba Build com o guia por nível, seletor de builds, qual gema pegar, passivas marcadas sozinhas e suporte a Linux |
+
+As builds são dos seus criadores, citados em [CREDITOS.md](CREDITOS.md). O que vem pela frente está no [roadmap](#roadmap).
 
 ## Como instalar
 
@@ -188,8 +197,29 @@ Configurações do Windows › Aplicativos › **Beholder** › Desinstalar. As 
 
 Conte em [Issues](https://github.com/arturwesley-jpg/olho-de-gato/issues), com o que você estava fazendo. Se mandar print, tape o nome do seu personagem e o chat.
 
+## Roadmap
+
+A ideia é virar um guia completo: quem nunca jogou abre o Beholder e sabe para onde ir, o que pegar e o que não perder.
+
+**Já funciona**
+
+- [x] Guia dos Atos, preços e busca na loja (do Olho de Gato, do Buzi)
+- [x] 12 builds com guia por nível: passivas, gemas, equipamento e como jogar
+- [x] Linux, no KDE e no GNOME
+
+**Planejado** (sem data, e a ordem pode mudar)
+
+- [ ] **Importar builds novas** dentro do programa, sem esperar uma versão nova
+- [ ] **Setinhas** mostrando para onde ir em cada área
+- [ ] **O que não perder:** aviso de bônus permanente, missão e chefe que valem o desvio, antes de você sair da área
+- [ ] **Equipamento pela build:** dizer se o item copiado serve para a sua build e o que procurar no lugar
+- [ ] **Guia do endgame:** mapas, chefes e o que melhorar primeiro
+- [ ] Mais builds e mais dicas nas que já existem
+
+Tudo dentro da [regra da GGG](#e-a-regra-da-ggg): ele mostra o caminho, quem joga é você.
+
 ## Créditos e licença
 
-Feito por arturwesley-jpg e saironbusatto, em cima do [Olho de Gato](https://github.com/lbfpalmieri/olho-de-gato), do Buzi. Fontes dos guias, dos preços e das bibliotecas em [CREDITOS.md](CREDITOS.md). Pode baixar e usar de graça, dentro dos [termos de uso](TERMOS.md); para vender ou republicar, veja [LICENCA.md](LICENCA.md).
+A base é o [Olho de Gato](https://github.com/lbfpalmieri/olho-de-gato), do Buzi. A aba Build e o suporte a Linux são do Artur (arturwesley-jpg) e do Sairon (saironbusatto). Fontes dos guias, dos preços e das bibliotecas em [CREDITOS.md](CREDITOS.md). Pode baixar e usar de graça, dentro dos [termos de uso](TERMOS.md); para vender ou republicar, veja [LICENCA.md](LICENCA.md).
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

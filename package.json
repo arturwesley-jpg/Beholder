@@ -27,8 +27,11 @@
     "files": [
       "package.json",
       "app/**/*",
+      "!app/*.test.js",
       "dados/guia.js",
       "dados/ato*.js",
+      "dados/build-guia.js",
+      "dados/builds.js",
       "dados/nomes-pt.json",
       "icone/olho.ico",
       "icone/olho.png",

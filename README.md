@@ -75,6 +75,10 @@ Ele percebe em que área você entrou e mostra as tarefas na ordem, o caminho, c
   <img src="imagens/atos.png" alt="Guia da área com tarefas, caminho e chefe" width="400">
 </p>
 
+### Aba Build
+
+Escolha uma das 12 builds e o painel mostra, para o seu nível: a próxima passiva, as gemas, o que procurar em cada equipamento e, quando há, como jogar. As passivas são marcadas sozinhas, lidas do `Client.txt`. Gemas e equipamentos você marca com um clique, porque o jogo não registra isso. Os autores das builds estão nos [créditos](CREDITOS.md).
+
 ## Atalhos
 
 Quer outras teclas? Clique no botão do teclado, no alto do painel, ou com o botão direito no olho perto do relógio › **Trocar as teclas de atalho**. Só o Ctrl+C não muda, porque é do próprio jogo.

@@ -525,7 +525,7 @@ body.denso { font-size: 13px; line-height: 1.24; }
 body.denso .conteudo { gap: 0; }
 body.denso .cartao { padding: 9px 3px 2px; }
 body.denso .cartao h3 { font-size: 14px; margin-bottom: 2px; }
-body.denso .c-pular, body.denso .c-depois, body.denso .cartao .expl { display: none; }
+body.denso .c-pular:not(.c-dicas), body.denso .c-depois, body.denso .cartao .expl { display: none; }
 body.denso2 .tarefas li.nota, body.denso2 .tarefas li.feito .d { display: none; }
 body.denso3 .tarefas li.feito { display: none; }
 body.denso2 .c-chefe li:nth-child(n+4), body.denso2 .c-caminho li:nth-child(n+3) { display: none; }
@@ -591,6 +591,19 @@ body.denso4 .c-rota, body.denso4 .c-tabela, body.denso4 .c-tela.vazia, body.dens
 }
 .compacto .abas { margin-top: 4px; }
 .compacto .aba { font-size: 12.5px; padding: 1px 0 2px; }
+
+/* ---------- guia de build ---------- */
+.etapas { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 1px; }
+.etapas span {
+  flex: 1 0 auto; text-align: center; cursor: pointer; font-family: var(--sc); font-size: 11.5px; line-height: 1.2; padding: 1px 5px 2px;
+  color: var(--rotulo); border: 1px solid #3a2c1a;
+}
+.etapas span:hover { color: var(--ouro); }
+.etapas .ativa { color: #fff2cc; border-color: var(--ouro-forte); }
+.b-golpes { margin: 3px 0; color: var(--texto); }
+.b-golpes i { font-style: normal; font-family: var(--sc); color: var(--ouro); }
+.c-gemas { --cor: var(--gema); --sep: url("ui/seperator-gem.webp"); }
+.b-atalho { cursor: pointer; }
 
 /* ---------- price check ---------- */
 .c-preco { --cor: var(--ouro); --sep: url("ui/seperator-currency.webp"); }

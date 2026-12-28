@@ -48,6 +48,10 @@ Para ninguém ficar numa versão antiga sem saber, o programa só volta a funcio
 
 Passe o mouse em cima do item, no jogo, e aperte **Ctrl+C**. O preço aparece do lado do olho e em cima do item no inventário. A busca procura itens com pelo menos 90% do valor de cada mod do seu. O botãozinho ao lado do preço abre a busca detalhada: você escolhe quais mods contam e muda a porcentagem na barrinha.
 
+- **Só conta quem vende com compra automática** (o "Instant Buyout" do site de trade). Se não tiver nenhum, ele busca também quem vende pessoalmente e avisa.
+- **O preço sai de um grupo de vendedores**, não de um anúncio sozinho. Quando tem pouca coisa parecida ou cada um pede um valor, ele avisa e mostra a faixa (por exemplo, "25 a 180 ex") em vez de cravar um número.
+- **Base branca e Wombgift** são buscados com o nível do item igual ou maior que o do seu.
+
 <p align="center">
   <img src="imagens/aviso-preco.png" alt="Aviso de preço ao lado do olho" width="380">
 </p>
@@ -79,6 +83,21 @@ Ele percebe em que área você entrou e mostra as tarefas na ordem, o caminho, c
 
 Escolha uma das 12 builds e o painel mostra, para o seu nível: a próxima passiva, as gemas, o que procurar em cada equipamento e, quando há, como jogar. As passivas são marcadas sozinhas, lidas do `Client.txt`. Gemas e equipamentos você marca com um clique, porque o jogo não registra isso. Os autores das builds estão nos [créditos](CREDITOS.md).
 
+### Buscas salvas (regex) no clique do olho
+
+Clique no olho: abre um menu pequeno do lado dele. Guarde ali os textos que você usa na caixa de procurar do baú e da loja, cada um com um nome. Com a loja ou o baú aberto, clique no olho e na busca: ela entra na caixa de procurar na hora.
+
+O próprio jogo faz a busca. O Olho de Gato só cola o texto: **um clique seu, uma vez**. Se preferir, o texto fica copiado e você cola com Ctrl+V.
+
+### Moeda e base do jeito que você quiser
+
+- **Moeda dos preços:** botão direito no olho perto do relógio › **Moeda dos preços**. Escolha Divine, Chaos, Exalted ou deixe na automática.
+- **Arma e armadura:** a busca compara com todas as bases do mesmo tipo, pelo DPS, pela defesa e pelos mods. Quer só a base do seu item? Ligue **Só a base** na busca detalhada.
+
+### DPS e comparação com o que você usa
+
+No Ctrl+C de uma arma, o DPS aparece junto do preço. Clique em **uso este** no item que você tem equipado: os próximos do mesmo tipo mostram o que melhora e o que piora.
+
 ## Atalhos
 
 Quer outras teclas? Clique no botão do teclado, no alto do painel, ou com o botão direito no olho perto do relógio › **Trocar as teclas de atalho**. Só o Ctrl+C não muda, porque é do próprio jogo.
@@ -108,17 +127,21 @@ O código inteiro está nesta página, para quem quiser conferir.
 
 **Ele usa:** o arquivo de registro do jogo (`Client.txt`, para saber em que área você está), o texto do item que você copia com Ctrl+C e a imagem da tela do jogo, lida pelo próprio Windows, no seu computador.
 
-**Ele não faz:** não altera o jogo nem os arquivos dele, não lê a memória do jogo, não aperta tecla nem clica por você, não pede login, senha ou cookie, e não manda nada sobre você para o autor. Pela internet, só conversa com o site oficial do Path of Exile, com o poe.ninja (preços) e com o GitHub (para saber se saiu versão nova e baixá-la quando você clica em Atualizar agora).
+**Ele não faz:** não altera o jogo nem os arquivos dele, não lê a memória do jogo, não clica por você, não faz nada sozinho, não pede login, senha ou cookie, e não manda nada sobre você para o autor. Pela internet, só conversa com o site oficial do Path of Exile, com o poe.ninja (preços) e com o GitHub (para saber se saiu versão nova e baixá-la quando você clica em Atualizar agora).
+
+**A única hora em que ele aperta tecla** é na busca salva: quando você clica numa delas, ele abre a caixa de procurar do jogo (Ctrl+F), cola o texto (Ctrl+V) e confirma (Enter). Uma vez por clique, só com o jogo na frente. Não quer? É só não usar as buscas salvas.
 
 ### E a regra da GGG?
 
 A [política da GGG para programas de terceiros](https://www.pathofexile.com/developer/docs) diz que a tela e a área de transferência só podem ser lidas **uma vez por tecla apertada**. A partir da versão 1.1.0, é assim que o Olho de Gato funciona: Ctrl+C, Ctrl+Shift+E e Ctrl+Shift+Q fazem uma leitura cada, segurar a tecla conta como um aperto só, e ele não lê a tela sozinho em nenhum momento.
 
+A mesma política diz que um macro tem que ser acionado por você, ter uma função só e fazer uma ação só no jogo. As buscas salvas (1.4.0) foram feitas assim: um clique seu cola um texto na caixa de procurar, que só destaca itens na sua tela. Outros programas conhecidos do jogo fazem do mesmo jeito, mas a GGG não publicou uma resposta sobre este caso. O programa vem sem nenhuma busca salva: só usa quem quiser.
+
 A versão 1.0 lia a tela várias vezes seguidas, o que não seguia essa regra. **Se você ainda usa a 1.0, atualize.**
 
 A GGG não aprova nem recomenda nenhum programa de terceiros, e este não tem ligação com ela. Por isso ninguém pode prometer risco zero: o que dá para fazer é seguir a regra publicada sobre leitura, e é o que esta versão faz. Usar é por sua conta e risco, e o autor não se responsabiliza por nenhum tipo de banimento: está nos [termos de uso](TERMOS.md). A busca de preço usa os mesmos endereços do site de trade que os outros programas de preço usam; a GGG não oferece um endereço oficial para isso no PoE 2.
 
-Os preços são uma estimativa pelo que está à venda. Antes de vender algo caro, confira no site de trade.
+Os preços são uma estimativa pelo que está à venda, e em item raro ela erra mais. Antes de vender algo caro, confira no site de trade.
 
 ## Dúvidas
 

@@ -826,10 +826,13 @@ function renderBuild(animar) {
 const COR_RARIDADE = { Unique: 'unico', Rare: 'raro', Magic: 'magico', Currency: 'moeda', Gem: 'gema', Normal: 'normal' };
 const pct = (v) => `<span class="${v >= 0 ? 'sobe' : 'desce'}">${v >= 0 ? '+' : ''}${Math.round(v)}%</span>`;
 function nomeItem(p) { const it = (p && p.item) || {}; return it.nome || it.base || 'item'; }
+// o preço do site de trade: com poucos parecidos à venda, a faixa (ex.: 50 a 120 ex) em vez de um número só
+function valorTrade(p) { return p.faixaTxt || `≈ ${p.estimativaTxt || ((p.precos || [])[0] || {}).txt || '?'}`; }
+const quantos = (p) => (p.total >= 100 ? '100+' : p.total);
 function valorCurto(p) {
   if (!p || p.erro) return '?';
   if (p.fonte === 'ninja') return (p.item && p.item.pilha > 1 ? p.totalTxt : p.unitTxt) || '?';
-  if (p.fonte === 'trade') return p.total ? `≈ ${p.estimativaTxt || (p.precos[0] || {}).txt || '?'}` : 'nenhum à venda';
+  if (p.fonte === 'trade') return p.total ? valorTrade(p) : 'nenhum à venda';
   if (p.fonte === 'ninja-base') return 'sem identificar';
   return '…';
 }
@@ -842,34 +845,70 @@ function textoEspera(ate) {
 setInterval(() => {
   for (const el of document.querySelectorAll('.buscando[data-ate]')) el.textContent = textoEspera(+el.dataset.ate);
 }, 1000);
-function blocoPreco(p, grande) {
-  const it = p.item || {};
-  const cor = COR_RARIDADE[it.raridade] || 'normal';
+// ---------- a ficha do item: DPS da arma e a comparação com o que você usa (contas no ficha.js) ----------
+let equipados = {}; // por tipo de item (classe): os números do que você marcou com "uso este"
+const fichaDe = (p) => (p && p.item && p.item.ficha) || null;
+const meuDaClasse = (f) => (f ? equipados[f.classe] || null : null);
+function ehMeu(f) { const m = meuDaClasse(f); return !!m && m.nome === f.nome && Object.keys({ ...m.n, ...f.n }).every((k) => m.n[k] === f.n[k]); }
+function linhaArma(p) {
+  const a = window.ficha.arma(fichaDe(p));
+  return a ? `<div class="fi-arma"><b>${a.dps} DPS</b> <span>${esc(a.partes.join(' · '))}</span></div>` : '';
+}
+function linhaComparar(p, max) {
+  const f = fichaDe(p), m = meuDaClasse(f);
+  if (!m) return '';
+  if (ehMeu(f)) return '<div class="fi-comp"><i>é o que você usa</i></div>';
+  const d = window.ficha.comparar(f, m) || [];
+  const itens = d.slice(0, max).map((x) => `<span class="${x.bom ? 'sobe' : 'desce'}">${esc(x.txt)} ${esc(x.nome)}</span>`).join(' ');
+  return `<div class="fi-comp"><i>contra ${esc(m.nome)}:</i> ${itens || 'dá no mesmo'}</div>`;
+}
+// "uso este" guarda os números deste item; se ele já é o seu, o mesmo botão esquece
+function linkUso(p) {
+  const f = fichaDe(p);
+  return f ? `<span class="fi-uso clic" data-uso="1">${ehMeu(f) ? 'não uso mais' : 'uso este'}</span>` : '';
+}
+async function marcarUso() {
+  const f = fichaDe(precoAtual);
+  if (!f) return;
+  equipados = (await window.olho.equipar(f.classe, ehMeu(f) ? null : f)) || {};
+  if (toastPrecoEl && toastPrecoEl.isConnected) toastPreco(precoAtual);
+  render(false);
+}
+
+// o cartão do último item, baixinho (26/12): nome à esquerda, preço à direita, uma linha com a origem do preço e as da ficha.
+// Os preços de cada vendedor e os mods da busca só aparecem na busca detalhada.
+function blocoPreco(p) {
+  const it = p.item || {}, cor = COR_RARIDADE[it.raridade] || 'normal';
   const duasLinhas = it.nome && it.base && it.nome !== it.base && it.raridade !== 'Currency';
-  let h = `<div class="p-item r-${cor}"><div class="p-nome">${esc(it.nome || it.base || 'item')}${duasLinhas ? `<span class="base">${esc(it.base)}</span>` : ''}</div>`;
+  let valor = '', sub = '', resto = '', links = [];
   if (p.estado === 'buscando') {
     // a busca do trade espera a vez (fila) ou o limite do site (cooldown, pra não tomar bloqueio)
-    if (p.esperaAte > Date.now()) return `${h}<div class="p-valor buscando" data-ate="${p.esperaAte}">${esc(textoEspera(p.esperaAte))}</div></div>`;
-    if (p.fila) return `${h}<div class="p-valor buscando">na fila do trade (${p.fila} na frente)…</div></div>`;
-    return `${h}<div class="p-valor buscando">procurando o preço…</div></div>`;
-  }
-  if (p.erro) return `${h}<div class="p-erro">${esc(p.erro)}</div></div>`;
-  if (p.fonte === 'ninja') {
-    h += `<div class="p-valor">${esc(it.pilha > 1 ? p.totalTxt : p.unitTxt)}</div>`;
-    if (it.pilha > 1) h += `<div class="p-sub">cada um: <b>${esc(p.unitTxt)}</b> · ${it.pilha} juntos: <b>${esc(p.totalTxt)}</b></div>`;
-    h += `<div class="p-fonte">poe.ninja · ${esc(p.categoria || '')}${p.variacao != null ? ` · 7 dias: ${pct(p.variacao)}` : ''}${p.anuncios ? ` · ${p.anuncios} à venda` : ''}</div>`;
+    sub = p.esperaAte > Date.now() ? `<span class="u-busca buscando" data-ate="${p.esperaAte}">${esc(textoEspera(p.esperaAte))}</span>`
+      : `<span class="u-busca">${p.fila ? `na fila do trade (${p.fila} na frente)…` : 'procurando o preço…'}</span>`;
+  } else if (p.erro) resto = `<div class="p-erro">${esc(p.erro)}</div>`;
+  else if (p.fonte === 'ninja') {
+    valor = esc(it.pilha > 1 ? p.totalTxt : p.unitTxt);
+    sub = `<span>${it.pilha > 1 ? `${it.pilha} juntos · <b>${esc(p.unitTxt)}</b> cada · ` : ''}poe.ninja${p.variacao != null ? ` · 7 dias: ${pct(p.variacao)}` : ''}${p.anuncios ? ` · ${p.anuncios} à venda` : ''}</span>`;
   } else if (p.fonte === 'ninja-base') {
-    h += `<div class="p-sub">Único sem identificar. Pode ser:</div><ul class="p-lista">${(p.possiveis || []).map((x) => `<li><span>${esc(x.nome)}</span><b>${esc(x.txt)}</b></li>`).join('')}</ul>`;
+    sub = '<span>Único sem identificar. Pode ser:</span>';
+    resto = `<ul class="p-lista">${(p.possiveis || []).map((x) => `<li><span>${esc(x.nome)}</span><b>${esc(x.txt)}</b></li>`).join('')}</ul>`;
   } else if (p.fonte === 'trade') {
+    const a = ajusteDe(p);
     if (p.total) {
-      h += `<div class="p-valor">≈ ${esc(p.estimativaTxt || (p.precos[0] || {}).txt || '?')}</div>`;
-      h += `<div class="p-sub">${p.total >= 100 ? '100+' : p.total} à venda ${esc(p.regra || '')}</div>`;
-      if (grande && p.precos && p.precos.length) h += `<div class="p-chips">${p.precos.map((x) => `<span>${esc(x.txt)}</span>`).join('')}</div>`;
-    } else h += '<div class="p-valor nada">nenhum parecido à venda</div>';
-    if (grande) h += editorFiltro(p);
-    if (p.id) h += `<div><span class="p-trade clic" data-trade="${esc(p.id)}">abrir no trade ›</span></div>`;
-  } else h += '<div class="p-valor nada">sem preço</div>';
-  return `${h}</div>`;
+      valor = esc(valorTrade(p));
+      sub = `<span>${quantos(p)} à venda ${esc(p.regra || '')}</span>`;
+      if (p.poucos) resto += `<div class="p-aviso">${p.total < 5 ? `Só ${p.total} ${p.total === 1 ? 'parecido' : 'parecidos'} à venda` : 'Cada vendedor pede um preço'}: não dá pra cravar o valor.</div>`;
+      if (p.todos) resto += '<div class="p-aviso">Nenhum com compra automática: conta também quem vende pessoalmente, e aí pode ter isca.</div>';
+    } else sub = '<span>nenhum parecido à venda</span>';
+    if (p.id) sub += `<span class="u-trade clic" data-trade="${esc(p.id)}">trade ›</span>`;
+    if (a && a.aberto) {
+      if (p.precos && p.precos.length) resto += `<div class="p-chips">${p.precos.map((x) => `<span>${esc(x.txt)}</span>`).join('')}</div>`;
+      resto += editorFiltro(p);
+    } else if (a) links.push('<span class="clic" data-aj="abrir">busca detalhada ›</span>');
+  } else sub = '<span>sem preço</span>';
+  const uso = linkUso(p); if (uso) links.push(uso);
+  return `<div class="u r-${cor}"><div class="u-topo"><div class="u-nome">${esc(it.nome || it.base || 'item')}${duasLinhas ? `<span class="base">${esc(it.base)}</span>` : ''}</div>${valor ? `<div class="u-valor">${valor}</div>` : ''}</div>`
+    + `${sub ? `<div class="u-sub">${sub}</div>` : ''}${linhaArma(p)}${linhaComparar(p, 8)}${links.length ? `<div class="u-links">${links.join('')}</div>` : ''}${resto}</div>`;
 }
 
 // ---------- ajustar o filtro da busca: ligar/desligar cada mod e mudar o mínimo, depois "Buscar de novo" ----------
@@ -924,7 +963,8 @@ function editorFiltro(p) {
   const a = ajusteDe(p);
   if (!a) return p.filtros && p.filtros.length ? `<div class="p-filtros">busquei: ${p.filtros.map((f) => esc(f.texto || f)).join(' · ')}</div>` : '';
   if (!a.aberto) {
-    const resumo = p.filtros.map((f, i) => ({ f, l: a.linhas[i] })).filter((x) => x.l.ativo).map((x) => (x.f.tipo === 'eq' || x.f.tipo === 'ilvl' ? `${x.f.texto} ${numBR(x.l.min, 0)}+` : x.f.texto));
+    const resumo = p.filtros.map((f, i) => ({ f, l: a.linhas[i] })).filter((x) => x.l.ativo || x.f.tipo === 'base')
+      .map((x) => (x.f.tipo === 'base' ? (x.l.ativo ? x.f.texto.toLowerCase().slice(0, 7) + x.f.texto.slice(7) : 'qualquer base') : x.f.tipo === 'eq' || x.f.tipo === 'ilvl' ? `${x.f.texto} ${numBR(x.l.min, 0)}+` : x.f.texto));
     return `<div class="p-filtros">busquei: ${resumo.map(esc).join(' · ') || 'só a base'}</div><div class="aj-abre"><span class="clic" data-aj="abrir">busca detalhada: escolher os mods ›</span></div>`;
   }
   let h = '<div class="aj">';
@@ -934,7 +974,7 @@ function editorFiltro(p) {
     const l = a.linhas[i];
     const valor = l.min == null ? 'qualquer' : numBR(l.min, 2);
     const seu = f.tipo === 'eq' || f.tipo === 'ilvl' ? ` <i>(o seu: ${numBR(f.v, 0)})</i>` : '';
-    const nums = f.v == null ? '<span class="aj-num vazio">tem o mod</span>'
+    const nums = f.v == null ? `<span class="aj-num vazio">${f.tipo !== 'base' ? 'tem o mod' : l.ativo ? '' : 'qualquer uma'}</span>`
       : `<span class="aj-num"><span class="aj-bt clic" data-aj="m:${i}">−</span><b>${valor}</b><span class="aj-bt clic" data-aj="p:${i}">+</span></span>`;
     h += `<div class="aj-linha${l.ativo ? '' : ' off'}"><span class="aj-caixa clic" data-aj="x:${i}"></span><span class="aj-texto clic" data-aj="x:${i}">${esc(f.texto)}${seu}</span>${nums}</div>`;
   });
@@ -1030,7 +1070,7 @@ function renderPrecos(animar) {
   $('progresso').classList.add('escondido');
   let corpo = '';
   if (!precosLigado) corpo += cartao('c-alerta', '', 'PRICE CHECK DESLIGADO', '<p>Ligue no olho perto do relógio › <b>Price check</b>.</p>');
-  if (precoAtual) corpo += cartao('c-preco', '', 'ÚLTIMO ITEM', blocoPreco(precoAtual, true));
+  if (precoAtual) corpo += `<section class="cartao c-preco">${blocoPreco(precoAtual)}</section>`; // sem título: o topo já diz o que é
   else {
     corpo += cartao('c-preco', '', 'COMO USAR', lista([
       'No jogo, passe o mouse em cima do item.',
@@ -1040,7 +1080,7 @@ function renderPrecos(animar) {
     ], true));
   }
   // a Expedição aparece também no modo compacto (é o que mais se usa jogando)
-  if (modo.compacto) corpo += cartaoTela(true);
+  if (modo.compacto) { const t = cartaoTela(true); if (!t.includes('c-tela vazia')) corpo += t; } // vazia, no compacto, só ocupava lugar
   if (!modo.compacto) {
     corpo += cartaoTela();
     corpo += cartaoTabela();
@@ -1073,11 +1113,12 @@ function blocoPrecoCurto(p) {
     valor = !v.length ? '<span class="pc-nada">sem preço</span>' : v.length > 1 ? `${esc(v[v.length - 1].txt)} a ${esc(v[0].txt)}` : esc(v[0].txt);
     sub = 'sem identificar';
   } else if (p.fonte === 'trade') {
-    if (p.total) { valor = `≈ ${esc(p.estimativaTxt || (p.precos[0] || {}).txt || '?')}`; sub = `${p.total >= 100 ? '100+' : p.total} à venda`; }
+    if (p.total) { valor = esc(valorTrade(p)); sub = p.poucos && p.total < 5 ? `só ${p.total} à venda` : `${quantos(p)} à venda`; if (p.todos) sub += ', sem automática'; }
     else valor = '<span class="pc-nada">nada parecido à venda</span>';
   } else valor = '<span class="pc-nada">sem preço</span>';
   const link = p.fonte === 'trade' && p.id && !p.erro && p.estado !== 'buscando' ? `<span class="pc-trade clic" data-trade="${esc(p.id)}">trade ›</span>` : '';
-  return `<div class="pc r-${cor}"><div class="pc-nome">${esc(it.nome || it.base || 'item')}</div><div class="pc-linha"><b class="pc-valor">${valor}</b>${sub ? `<span class="pc-sub">${sub}</span>` : ''}${link}</div></div>`;
+  const uso = p.estado !== 'buscando' ? linkUso(p) : '';
+  return `<div class="pc r-${cor}"><div class="pc-nome">${esc(it.nome || it.base || 'item')}</div><div class="pc-linha"><b class="pc-valor">${valor}</b>${sub ? `<span class="pc-sub">${sub}</span>` : ''}${link}</div>${linhaArma(p)}${linhaComparar(p, 5)}${uso ? `<div class="pc-uso">${uso}</div>` : ''}</div>`;
 }
 // o preço chegou (ou começou a procurar): na aba Preços entra no painel; na aba Atos (ou recolhido) vira o aviso
 // pequeno, que some em 6 s (o erro em 8 s; com o mouse em cima, espera ele sair)
@@ -1104,6 +1145,7 @@ function toastPreco(p) {
 function aoPreco(p) {
   if (!p) return;
   precoAtual = p;
+  fecharMenu();
   if (p.estado !== 'buscando') {
     const mesmo = (h) => h.item && p.item && h.item.nome === p.item.nome && h.item.base === p.item.base;
     historico = [p, ...historico.filter((h) => !mesmo(h))].slice(0, 8);
@@ -1119,6 +1161,66 @@ function aoTela(d) {
   if (aba === 'precos') render(false);
 }
 
+// ---------- o menu do olho (26/12): clicou no olho, abre um menu pequeno do lado dele, e o olho não sai do lugar ----------
+// Em cima, as buscas salvas (um clique = a busca vai pra caixa de procurar do baú ou da loja); embaixo, o último item e o que
+// abre o painel. Fecha sozinho: ao escolher, ao clicar no olho de novo, ou quando o mouse sai de perto.
+let buscas = [], menuEl = null, menuTimer = null, menuPag = 0;
+const BUSCAS_POR_PAG = 7;
+function htmlMenu() {
+  const pags = Math.max(1, Math.ceil(buscas.length / BUSCAS_POR_PAG)); menuPag %= pags;
+  const lista = buscas.slice(menuPag * BUSCAS_POR_PAG, (menuPag + 1) * BUSCAS_POR_PAG);
+  let h = `<div class="mn-tit"><b>Buscas salvas</b>${buscas.length ? '<span class="mn-link clic" data-menu="buscas">editar</span>' : ''}</div>`;
+  if (lista.length) {
+    h += lista.map((b) => `<div class="mn-item clic" data-busca="${esc(b.id)}">${esc(b.nome)}</div>`).join('');
+    if (pags > 1) h += `<div class="mn-pag"><span class="mn-link clic" data-menu="pagina">mais buscas (${menuPag + 1} de ${pags}) ›</span></div>`;
+    h += '<div class="mn-dica">com a loja ou o baú aberto, clique na busca</div>';
+  } else h += '<div class="mn-dica">Guarde aqui os textos (regex) que você usa pra procurar no baú e na loja.</div><div class="mn-item nova clic" data-menu="buscas">+ criar a primeira</div>';
+  if (precoAtual && precoAtual.estado !== 'buscando') {
+    const cor = COR_RARIDADE[(precoAtual.item || {}).raridade] || 'normal';
+    h += `<div class="mn-ultimo clic r-${cor}" data-menu="abrir:precos"><span>${esc(nomeItem(precoAtual))}</span><b>${esc(valorCurto(precoAtual))}</b></div>`;
+  }
+  return `${h}<div class="mn-botoes"><span class="mn-bt clic" data-menu="abrir:precos">Preços</span><span class="mn-bt clic" data-menu="abrir:atos">Atos</span><span class="mn-bt clic" data-menu="abrir:build">Build</span><span class="mn-bt clic" data-menu="teclas">Teclas</span></div>`;
+}
+function fecharMenu(noOlho) { // noOlho: o mouse está em cima do olho, que continua pegando o clique
+  clearTimeout(menuTimer);
+  if (!menuEl) return;
+  menuEl.remove(); menuEl = null;
+  $('toasts').classList.remove('com-menu');
+  if (!noOlho) setSobre(false); // o que estava embaixo do mouse sumiu: o clique volta a passar pro jogo
+  medir();
+}
+function fecharMenuEm(ms) { clearTimeout(menuTimer); menuTimer = setTimeout(() => fecharMenu(), ms); }
+function abrirMenu() {
+  if (!modo.recolhido || menuEl) return;
+  if (toastPrecoEl) { toastPrecoEl.remove(); toastPrecoEl = null; }
+  menuPag = 0;
+  menuEl = document.createElement('div');
+  menuEl.className = 'toast menu';
+  menuEl.innerHTML = htmlMenu();
+  menuEl.addEventListener('mouseenter', () => clearTimeout(menuTimer));
+  menuEl.addEventListener('mouseleave', () => fecharMenuEm(2500));
+  $('toasts').classList.add('com-menu'); // os outros avisos esperam o menu fechar
+  $('toasts').prepend(menuEl);
+  window.olho.botao('menu');
+  fecharMenuEm(12000);
+  medir();
+}
+function acaoMenu(cmd) {
+  if (cmd === 'pagina') { menuPag++; menuEl.innerHTML = htmlMenu(); medir(); return; }
+  fecharMenu();
+  window.olho.botao(cmd);
+}
+const RECADO_BUSCA = {
+  ok: ['busca colada na caixa de procurar', 2600],
+  fora: ['Clique no jogo, abra a loja ou o baú e escolha a busca de novo.', 7000],
+  presa: ['Solte o Ctrl, o Alt e o Shift e clique de novo.', 6000],
+};
+window.olho.aoBuscas((l) => { buscas = l || []; if (menuEl) { menuEl.innerHTML = htmlMenu(); medir(); } });
+window.olho.aoBuscaFeita((d) => {
+  const [txt, ms] = RECADO_BUSCA[d.r] || ['Não deu pra colar sozinho. O texto já está copiado: clique na caixa de procurar e aperte Ctrl+V.', 9000];
+  toast(`<b>${esc(d.nome)}</b><br>${esc(txt)}`, d.r === 'ok' ? 'dica' : '', ms);
+});
+
 // ---------- avisos ----------
 // Os avisos saem da frente durante a foto e enquanto a lista está com os preços: um deles tapava as primeiras linhas da
 // Expedição, na foto e na tela. Depois voltam. Aviso novo (ex.: o preço do Ctrl+C) aparece normal.
@@ -1128,7 +1230,7 @@ function guardarAvisos() {
   for (const t of $('toasts').children) t.classList.toggle('guardado', guardar);
   medir();
 }
-window.olho.aoFoto((sim) => { tirandoFoto = !!sim; guardarAvisos(); });
+window.olho.aoFoto((sim) => { tirandoFoto = !!sim; if (sim) fecharMenu(); guardarAvisos(); });
 function toast(html, cls, ms) {
   const t = document.createElement('div');
   t.className = `toast ${cls || ''}`;
@@ -1203,7 +1305,7 @@ function medir() {
     } else {
       corpo.remove('aviso-esq');
       raiz.style.left = ''; raiz.style.top = '';
-      const topo = $('cabeca-area').getBoundingClientRect().bottom - raiz.getBoundingClientRect().top + 4;
+      const topo = ($('cabeca-area').offsetHeight ? $('cabeca-area') : $('abas')).getBoundingClientRect().bottom - raiz.getBoundingClientRect().top + 4;
       ts.style.top = `${Math.round(topo)}px`;
       $('bolha').style.setProperty('--olhar', '0px');
       alt = Math.max(raiz.offsetHeight, temAviso ? ts.offsetTop + ts.offsetHeight + 6 : 0) + 2;
@@ -1231,6 +1333,7 @@ if (debug) {
 const perto = (e, sel) => (e.target && e.target.closest ? e.target.closest(sel) : null);
 function setSobre(v) { if (v !== sobre) { sobre = v; window.olho.interativo(v); } }
 function comecarArrasto(e, alvo) {
+  fecharMenu(true);
   arrastando = true; inicioArrasto = { x: e.screenX, y: e.screenY, alvo };
   document.body.classList.add('arrastando');
   window.olho.arrastar(true);
@@ -1262,7 +1365,12 @@ document.addEventListener('mouseup', (e) => {
   ultimoSoltar = Date.now();
   const bt = perto(e, '.bt');
   if (bt) { window.olho.botao(bt.dataset.b); return; }
-  if (perto(e, '#bolha')) { window.olho.botao('abrir'); return; }
+  if (perto(e, '#bolha')) { if (menuEl) fecharMenu(true); else abrirMenu(); return; }
+  const mb = perto(e, '[data-busca]');
+  if (mb) { fecharMenu(); window.olho.botao(`busca:${mb.dataset.busca}`); return; }
+  const mn = perto(e, '[data-menu]');
+  if (mn) { acaoMenu(mn.dataset.menu); return; }
+  if (perto(e, '[data-uso]')) { marcarUso(); return; }
   const bd = perto(e, '[data-bd]');
   if (bd) { acaoBuild(bd.dataset.bd); return; }
   const ab = perto(e, '[data-aba]');
@@ -1338,7 +1446,10 @@ function navegar(d) {
 window.olho.aoEstado(aplicar);
 window.olho.aoModo((m) => {
   if (m.folga) folga = m.folga;
+  const abriu = modo.recolhido && !m.recolhido;
   modo = { ...modo, mover: m.mover, compacto: m.compacto, recolhido: !!m.recolhido };
+  if (!modo.recolhido) fecharMenu();
+  if (abriu) { const p = $('painel'); p.classList.remove('abrindo'); void p.offsetWidth; p.classList.add('abrindo'); }
   const trocou = m.aba && m.aba !== aba;
   if (m.aba) aba = m.aba;
   if (trocou && aba === 'precos') carregarTabela();
@@ -1373,6 +1484,7 @@ window.olho.inicio().then(async (s) => {
   aba = s.aba || 'atos';
   categorias = s.categorias || [];
   precosLigado = s.precos !== false;
+  buscas = s.buscas || []; equipados = s.equipados || {};
   if (aba === 'precos' || ehPrint) carregarTabela();
   document.body.classList.toggle('print', ehPrint);
   modo = { mover: !!s.mover, compacto: !!s.compacto, recolhido: !!s.recolhido };

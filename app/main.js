@@ -90,7 +90,7 @@ function iniciar() {
   let pos = 0;
   let resto = '';
   // perso = código do personagem (o nome nunca sai daqui nem vai pra tela); conquistas = "Achivement stored" do log
-  const estado = { area: null, nivelArea: null, nome: null, nivel: null, jogo: null, log: null, vistas: [], perso: null, conquistas: [] };
+  const estado = { area: null, nivelArea: null, nome: null, nivel: null, jogo: null, log: null, vistas: [], perso: null, conquistas: [], passivas: [], classe: null };
 
   // ---------- a tela, em pixels de verdade ----------
   // O leitor de tela e o jogo contam em pixels do monitor. As janelas do Electron contam em pixels "lógicos" (com o
@@ -184,6 +184,8 @@ function iniciar() {
   const reNivel = /\) (?:is now level|chegou ao nível) (\d+)/; // jogo em inglês ou em português
   const rePerso = /\] : (\S+) \(([^)]+)\) (?:is now level|chegou ao nível) \d+/;
   const reConq = /Achivement stored: (\w+)/;
+  // só vale a linha inteira no formato do jogo: um texto igual dentro da conversa não engana
+  const rePassiva = /^(\S+ \S+) (\d+) \S+ \[INFO Client \d+\] Successfully (un)?allocated passive skill id: ([\w-]+), name: (.*)$/;
 
   function processar(l, silencioso) {
     let c = reConq.exec(l);
@@ -192,6 +194,14 @@ function iniciar() {
         estado.conquistas.push({ id: c[1], area: estado.area });
         if (!silencioso) enviar('conquista');
       }
+      return;
+    }
+    const ps = rePassiva.exec(l);
+    if (ps) {
+      // limite conhecido: o log não diz de quem é a passiva; vale o último personagem que subiu de nível. Trocou de personagem
+      // e gastou ponto antes de subir? Dá pra corrigir clicando na passiva, na aba Build.
+      estado.passivas = [...estado.passivas, { k: `${ps[1]} ${ps[2].padStart(12, '0')}`, id: ps[4], nome: ps[5].slice(0, 60), on: !ps[3], perso: estado.perso }].slice(-800);
+      if (!silencioso) enviar('passiva');
       return;
     }
     let m = reGen.exec(l);
@@ -216,6 +226,7 @@ function iniciar() {
       estado.nivel = +m[1];
       const p = rePerso.exec(l);
       const perso = p ? codigo(`${p[1]}|${p[2]}`) : estado.perso;
+      if (p) estado.classe = p[2];
       if (perso !== estado.perso) { estado.perso = perso; if (!silencioso) enviar('perso'); }
       if (!silencioso && antes !== estado.nivel) enviar('nivel');
     }
@@ -226,6 +237,7 @@ function iniciar() {
     estado.log = LOG;
     estado.vistas = [];
     estado.conquistas = [];
+    estado.passivas = [];
     pos = 0; resto = '';
     if (!LOG) return;
     try {
@@ -1404,7 +1416,7 @@ function iniciar() {
 
   // as duas funções do painel: "Atos" (campanha) e "Preços" (price check)
   function trocarAba(a) {
-    cfg.aba = a === 'precos' ? 'precos' : 'atos';
+    cfg.aba = ['precos', 'build'].includes(a) ? a : 'atos';
     if (cfg.recolhido) cfg.recolhido = false;
     salvarCfg();
     topoAberto = null;
@@ -1451,6 +1463,7 @@ function iniciar() {
       { label: cfg.compacto ? `Modo completo  (${tc.compacto})` : `Modo compacto  (${tc.compacto})`, click: alternarCompacto },
       { label: cfg.recolhido ? 'Abrir o painel' : 'Recolher no olho', click: () => alternarRecolhido() },
       { label: 'Price check (Ctrl+C em cima do item)', type: 'checkbox', checked: cfg.precos !== false, click: (i) => { cfg.precos = i.checked; salvarCfg(); } },
+      { label: 'Mostrar a aba Build', click: () => trocarAba('build') },
       { label: cfg.aba === 'precos' ? 'Mostrar a aba Atos' : 'Mostrar a aba Preços', click: () => trocarAba(cfg.aba === 'precos' ? 'atos' : 'precos') },
       { type: 'separator' },
       { label: `No jogo, ${tc.precos}: preços da Expedição, do Ritual e do inventário`, enabled: false },
@@ -1608,8 +1621,8 @@ function iniciar() {
       if (b === 'compacto') alternarCompacto();
       else if (b === 'recolher') alternarRecolhido(true);
       else if (b === 'abrir') alternarRecolhido(false);
-      else if (b === 'aba:atos' || b === 'aba:precos') { const doIcone = cfg.recolhido; trocarAba(b.slice(4)); if (doIcone && b === 'aba:precos') comecarVisita(); else fimVisita(); }
-      else if (b === 'abrir:atos' || b === 'abrir:precos') { fimVisita(); trocarAba(b.slice(6)); } // pelo menu do olho: fica aberto até recolher
+      else if (b === 'aba:atos' || b === 'aba:precos' || b === 'aba:build') { const doIcone = cfg.recolhido; trocarAba(b.slice(4)); if (doIcone && b === 'aba:precos') comecarVisita(); else fimVisita(); }
+      else if (b === 'abrir:atos' || b === 'abrir:precos' || b === 'abrir:build') { fimVisita(); trocarAba(b.slice(6)); } // pelo menu do olho: fica aberto até recolher
       else if (b === 'menu') ligarTeclar(); // o menu do olho abriu: o ajudante da busca já fica pronto
       else if (b === 'buscas') abrirBuscas();
       else if (b.startsWith('busca:')) { if (!MODO_PRINT) usarBusca(b.slice(6)); }

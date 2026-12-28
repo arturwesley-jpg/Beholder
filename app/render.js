@@ -9,7 +9,10 @@ let previaTimer = null;
 let ultimaChave = '';
 let ehPrint = false;
 // progresso do personagem: feitos[id] = 'm' (você marcou), 'o' (o jogo mostrou), 0 (você desmarcou)
-let prog = { feitos: {}, atual: {} };
+const LB = window.logicaBuild, BS = window.BUILDS; // guia de build (build.js)
+let BU = null, BD = null, BG = null; // a build deste personagem, os dados dela e o guia das etapas (usarBuild)
+let verBuilds = false;               // lista de builds aberta na aba Build
+let prog = { feitos: {}, atual: {}, build: LB.novo() };
 let persoCarregado = undefined;
 let faltou = null;      // ato aberto na lista "o que falta" (null = fechada)
 let faltouIds = null;   // tarefas que faltavam quando a lista abriu (o que você marcar fica riscado, pra poder desfazer)
@@ -150,12 +153,16 @@ function salvarProg() {
   if (ehPrint) return;
   window.olho.salvarProgresso(est.perso || 'padrao', prog);
 }
-async function carregarProg() {
+// trocar de personagem manda dois avisos seguidos: o segundo espera a mesma leitura, senão gravaria o progresso de um no outro
+let carga = null;
+function carregarProg() {
   const p = est.perso || 'padrao';
-  if (p === persoCarregado) return;
-  persoCarregado = p;
+  if (p !== persoCarregado) { persoCarregado = p; carga = lerProg(p); }
+  return carga;
+}
+async function lerProg(p) {
   const d = (await window.olho.progresso(p)) || {};
-  prog = { feitos: d.feitos || {}, atual: {}, endgame: !!d.endgame };
+  prog = { feitos: d.feitos || {}, atual: {}, endgame: !!d.endgame, build: LB.limpar(d.build) };
   // "passo atual" de cada missão: a chave antiga era só a missão ("main"); agora é "ato:missão"
   for (const [k, v] of Object.entries(d.atual || {})) {
     if (k.includes(':')) { prog.atual[k] = v; continue; }
@@ -573,7 +580,7 @@ function bolha(p) {
 
 function subApp() {
   const s = $('sub-app');
-  s.textContent = aba === 'precos' ? 'PoE 2 · preços' : 'PoE 2 · campanha';
+  s.textContent = { precos: 'PoE 2 · preços', build: 'PoE 2 · build' }[aba] || 'PoE 2 · campanha';
 }
 
 // as teclas em uso (dá pra trocar no botão do teclado, no alto do painel)
@@ -612,6 +619,7 @@ function render(animar) {
   document.body.classList.toggle('aba-precos', aba === 'precos');
   for (const el of document.querySelectorAll('[data-aba]')) el.classList.toggle('ativa', el.dataset.aba === aba);
   if (aba === 'precos') { renderPrecos(animar); return; }
+  if (aba === 'build') { renderBuild(animar); return; }
 
   let tag = '', nome = '', sub = '', corpo = '', atoN = null;
 
@@ -681,12 +689,137 @@ function render(animar) {
   barraAto(atoN && G.atos[atoN] ? atoN : null);
 
   const c = $('conteudo');
-  c.innerHTML = corpo;
+  c.innerHTML = (faltou || previa || !est.log ? '' : atalhoBuild()) + corpo;
   if (animar) {
     c.classList.remove('entrando'); void c.offsetWidth; c.classList.add('entrando');
     const p = $('painel'); p.classList.remove('troca'); void p.offsetWidth; p.classList.add('troca');
   }
   medir();
+}
+
+// ---------- aba Build (guia de build: dados/build-guia.js, a lógica em build.js) ----------
+const DICAS = window.BUILD_DICAS;
+const guiaDe = (b) => (b.guia ? Object.fromEntries(Object.entries(b.guia).map(([k, g]) => [k, { ...g, ...DICAS[k] }])) : window.BUILD_GUIA);
+function usarBuild() {
+  BU = LB.qual(BS.lista, est.classe, prog.build.qual);
+  BD = BU && { ...BU, passivas: BS.passivas, nomes: BS.nomes };
+  BG = BU && guiaDe(BU);
+}
+// tem build valendo pra este personagem? (a da classe dele, ou a que você escolheu)
+function ehDaBuild() { usarBuild(); return !!BU && (prog.build.qual === BU.id || BU.classes.includes(est.classe)); }
+const bn = (s) => fmt(String(s).replace(/\{([^{}]+)\}/g, (_m, n) => BD.nomes[n] || n));
+const nomePassiva = (id) => (BD.passivas[id] || {}).n || id;
+const conjuntoDe = (id) => LB.conjunto(BD, BG, etapaAtual(), id);
+const passivaTxt = (id) => nomePassiva(id) + (conjuntoDe(id) ? ` (conjunto ${conjuntoDe(id)})` : '');
+const etapaAtual = () => LB.etapaDe(BG, est.nivel, prog.build.etapa);
+
+function lerPassivas(avisar) {
+  const antes = prog.build;
+  prog.build = LB.aplicarLog(antes, est.passivas, est.perso);
+  if (prog.build === antes) return;
+  salvarProg();
+  if (!avisar || !ehDaBuild()) return;
+  const et = etapaAtual(), novas = LB.sobras(BD, BG, et, prog.build.pas).filter((id) => !antes.pas[id]);
+  if (novas.length) toast('<b>Essa passiva não é da build</b><br>Dá pra desfazer com ouro, na cidade. Veja a próxima certa na aba <b>Build</b>.', '', 12000);
+}
+function avisoNivel(antes) {
+  if (!ehDaBuild() || !est.nivel || !(est.nivel > (antes || 0))) return;
+  const et = etapaAtual(), a = LB.abriu(BD, BG, et, antes || est.nivel - 1, est.nivel);
+  const prox = LB.proximas(BD, BG, et, prog.build.pas, 1)[0];
+  const linhas = [prox && `Passiva: **${passivaTxt(prox)}**`, a.gemas.length && `Gema: **${a.gemas.map((g) => g.n).join(', ')}**`,
+    a.itens.length && `Já dá pra usar: **${[...new Set(a.itens.map((i) => i.n))].join(', ')}**`].filter(Boolean).map(fmt);
+  toast(`<b>Nível ${est.nivel}</b><br>${[...linhas, ...a.passos.map((p) => bn(p.t))].join('<br>')}`, 'dica', 14000);
+}
+function acaoBuild(cmd) {
+  usarBuild();
+  const [tipo, ...resto] = cmd.split('|'), id = resto.join('|'), b = prog.build;
+  const troca = (o) => { const n = { ...o }; if (n[id]) delete n[id]; else n[id] = 1; return n; };
+  if (tipo === 'lista') { verBuilds = !verBuilds; render(true); return; }
+  if (tipo === 'build') { prog.build = { ...b, qual: id, etapa: null }; verBuilds = false; }
+  else if (tipo === 'etapa') prog.build = { ...b, etapa: id === LB.etapaDe(BG, est.nivel) ? null : id };
+  else if (tipo === 'pas') prog.build = { ...b, pas: troca(b.pas) };
+  else prog.build = { ...b, ok: troca(b.ok) };
+  salvarProg();
+  render(tipo === 'etapa' || tipo === 'build');
+}
+function linhaBuild(cmd, marca, html, detalhe, feito, primeira) {
+  return `<li class="tarefa clic${feito ? ' feito' : ''}${primeira ? ' proxima' : ''}" data-bd="${esc(cmd)}"><i class="caixa">${feito ? '✓' : marca}</i><span class="tt">${html}</span>${detalhe && !feito ? `<span class="d">${detalhe}</span>` : ''}</li>`;
+}
+const linhasPassivas = (ids, primeira) => ids.map((id, i) => linhaBuild(`pas|${id}`, i + 1, `Passiva: <b>${esc(nomePassiva(id))}</b>${BD.passivas[id].notavel ? '<span class="selo">notável</span>' : ''}${conjuntoDe(id) ? `<span class="selo opc">só conjunto ${conjuntoDe(id)}</span>` : ''}`, '', false, primeira && !i));
+
+// na aba Atos: uma linha com o que a build pede agora
+function atalhoBuild() {
+  if (!ehDaBuild()) return '';
+  const et = etapaAtual(), p = LB.pendentes(BD, BG, et, est.nivel, est.vistas, prog.build.ok), prox = LB.proximas(BD, BG, et, prog.build.pas, 1)[0];
+  const n = p.passos.length + p.gemas.length;
+  return `<p class="b-golpes b-atalho clic" data-aba="build"><i>Build:</i> ${prox ? `próxima passiva <b>${esc(passivaTxt(prox))}</b>` : 'árvore completa'}${n ? ` · ${n} ${n > 1 ? 'coisas' : 'coisa'} pra fazer` : ''} ›</p>`;
+}
+
+function mostrarBuild(h, animar) {
+  const c = $('conteudo');
+  c.innerHTML = h;
+  if (animar) { c.classList.remove('entrando'); void c.offsetWidth; c.classList.add('entrando'); }
+  medir();
+}
+// a lista pra escolher: as da classe do personagem primeiro
+function listaBuilds() {
+  const daClasse = (b) => b.classes.includes(est.classe);
+  const linha = (b) => linhaBuild(`build|${b.id}`, BU === b ? '▸' : '◆', `<b>${esc(b.nome)}</b>${b.guia && !Object.keys(b.guia).some((k) => DICAS[k]) ? '' : '<span class="selo">com dicas</span>'}`,
+    esc([`${b.classe} › ${b.asc}`, b.guia && Object.values(b.guia)[0].de > 1 && `só do nível ${Object.values(b.guia)[0].de} em diante`, `de ${b.autor}`].filter(Boolean).join(' · ')), false, BU === b);
+  return cartao('c-fazer', '', 'ESCOLHA A BUILD', `<ol class="tarefas">${[...BS.lista.filter(daClasse), ...BS.lista.filter((b) => !daClasse(b))].map(linha).join('')}${linhaBuild('build|nenhuma', '✕', 'Não usar guia de build', '', false, !BU)}</ol>`, '', 'a escolha vale só pra este personagem');
+}
+
+function renderBuild(animar) {
+  usarBuild();
+  const et = BU && etapaAtual(), g = BU ? BG[et] : { nome: 'Guia de build', resumo: 'Escolha uma build pra este personagem.' };
+  const b = prog.build, nv = est.nivel || 1, curto = modo.compacto;
+  $('ato-tag').textContent = est.nivel ? `Você está no nível ${est.nivel}` : 'Suba um nível pra eu saber o seu';
+  $('ato-tag').classList.remove('previa');
+  $('area-nome').textContent = g.nome;
+  $('area-nome').style.fontSize = g.nome.length > 26 ? '15.5px' : '';
+  $('area-sub').innerHTML = bn(g.resumo);
+  $('trilha').innerHTML = '';
+  $('chips').innerHTML = '';
+  const ato = atoAtual();
+  barraAto(ato && G.atos[ato] ? ato : null); // só pra % da bolinha do olho
+  $('progresso').classList.add('escondido');
+
+  if (!BU || verBuilds) { mostrarBuild((BU ? `<p class="b-golpes b-atalho clic" data-bd="lista|">‹ voltar pra <b>${esc(BU.nome)}</b></p>` : '') + listaBuilds(), animar); return; }
+  const e = BD.etapas[et];
+  let h = `<p class="b-golpes b-atalho clic" data-bd="lista|"><i>Build:</i> <b>${esc(BU.nome)}</b> · ${esc(BU.asc)} · trocar ›</p><div class="etapas">${Object.entries(BG).map(([k, x]) => `<span class="clic${k === et ? ' ativa' : ''}" data-bd="etapa|${k}" title="${esc(x.nome)}">${esc(x.curto)}</span>`).join('')}</div>`;
+  if (est.classe && !BU.classes.includes(est.classe)) h += cartao('c-alerta', '', 'OUTRA CLASSE', `<p>Esta build é de <b>${esc(BU.classe)} › ${esc(BU.asc)}</b>, e o seu personagem é <b>${esc(est.classe)}</b>.</p>`);
+  if (nv < g.de) h += cartao('c-alerta', '', 'AINDA NÃO', `<p>Esta etapa é do <b>nível ${g.de}</b> em diante.</p>`);
+
+  const p = LB.pendentes(BD, BG, et, nv, est.vistas, b.ok), prox = LB.proximas(BD, BG, et, b.pas, curto ? 1 : 10);
+  const passo = (x) => linhaBuild(`ok|${LB.chave(et, 'passo', x.id)}`, '!', bn(x.t), curto || !x.d ? '' : bn(x.d));
+  const gema = (x) => linhaBuild(`ok|${LB.chave(et, 'gema', x.en)}`, '◆', `Gema: <b>${esc(x.n)}</b>`, x.sup.length ? `com ${esc(x.sup.join(', '))}` : '', !!b.ok[LB.chave(et, 'gema', x.en)]);
+  const gemasAgora = g.escolha ? [] : p.gemas; // com ordem de escolha, as gemas saem do AGORA e vão pro quadro delas
+  const agora = [...linhasPassivas(prox.slice(0, 1), true), ...p.passos.slice(0, curto ? 2 : 4).map(passo), ...gemasAgora.slice(0, curto ? 1 : 3).map(gema)];
+  h += cartao('c-fazer', '', 'AGORA', agora.length ? `<ol class="tarefas">${agora.join('')}</ol>` : '<p>Tudo em dia. Continue a campanha.</p>', '', 'clique pra marcar ✓ · a passiva se marca sozinha pelo jogo');
+
+  const escolher = (g.escolha || []).map((x) => ({ ...x, k: LB.chave(et, 'gema', x.en) })).filter((x) => !b.ok[x.k]);
+  if (escolher.length) h += cartao('c-gemas', '', 'QUAL GEMA PEGAR', `<ol class="tarefas">${escolher.slice(0, curto ? 1 : 8).map((x, i) => linhaBuild(`ok|${x.k}`, i + 1, bn(`**{${x.en}}**`), curto ? '' : bn(x.d), false, !i)).join('')}</ol>`, 'o jogo pediu pra escolher? pegue a de número menor', 'já tem? clique pra tirar da lista');
+
+  const fora = LB.sobras(BD, BG, et, b.pas);
+  if (fora.length) h += cartao('c-alerta', '', 'FORA DA BUILD', `<p>${fora.length} ${fora.length > 1 ? 'passivas suas não são' : 'passiva sua não é'} desta etapa: <b>${esc([...new Set(fora.map((id) => (BD.passivas[id] || {}).n || (est.passivas.findLast((x) => x.id === id) || {}).nome || id))].slice(0, 4).join(', '))}</b>.</p>`);
+
+  const asc = curto || !BU.guia ? [] : e.asc.filter((id) => !b.pas[id]);
+  if (asc.length) h += cartao('c-caminho', '', 'ASCENSÃO', `<ol class="tarefas">${linhasPassivas(asc.slice(0, 2)).join('')}</ol>`, `faltam ${asc.length}`, 'as próximas, na ordem da árvore');
+
+  if (Object.keys(g.jogar).length) h += cartao('c-caminho', '', 'COMO JOGAR', Object.entries(g.jogar).map(([q, gs]) => `<p class="b-golpes"><i>${esc(q)}:</i> ${gs.map(bn).join(' › ')}</p>`).join(''));
+  if (!curto) {
+    const tem = e.passivas.filter((id) => b.pas[id]).length;
+    if (prox.length > 1) h += cartao('c-fazer', '', 'PRÓXIMAS PASSIVAS', `<p class="b-golpes">${LB.agrupar(prox.slice(1).map((id) => passivaTxt(id) + (BD.passivas[id].notavel ? ' ★' : ''))).map((x) => `${x.q > 1 ? `${x.q}× ` : ''}<b>${esc(x.n)}</b>`).join(' › ')}</p>`, `${tem} de ${e.passivas.length} desta etapa`, 'na ordem · ★ é notável · (conjunto 1 ou 2) usa ponto de conjunto de armas · o Build Planner do jogo mostra onde ficam');
+    const proximo = (x) => x.nivel <= nv + 5; // o que ainda está longe só enchia a tela
+    const nivelTxt = (x) => (x.nivel > nv ? `<span class="selo opc">nível ${x.nivel}</span>` : '');
+    h += cartao('c-gemas', '', 'GEMAS', `<ol class="tarefas">${e.gemas.filter((x) => proximo(x) && !gemasAgora.slice(0, 3).includes(x)).map((x) => { const k = LB.chave(et, 'gema', x.en); return linhaBuild(`ok|${k}`, '◆', `<b>${esc(x.n)}</b>${nivelTxt(x)}${(g.gemaArea || {})[x.en] && !(est.vistas || []).includes(g.gemaArea[x.en]) ? '<span class="selo opc">Ato 3</span>' : ''}`, x.sup.length ? `com ${esc(x.sup.join(', '))}` : '', !!b.ok[k]); }).join('')}</ol>`);
+    // no máximo 8 peças por marcar de cada vez (marcou, aparece a próxima), pra sobrar lugar pras dicas
+    const pecas = e.itens.map((x, i) => ({ x, k: LB.chave(et, 'item', i) })).filter((p) => proximo(p.x));
+    const falta = pecas.filter((p) => !b.ok[p.k]);
+    if (pecas.length) h += cartao('c-recompensa', '', 'EQUIPAMENTO', `<ol class="tarefas">${[...falta.slice(0, 8), ...pecas.filter((p) => b.ok[p.k])].map(({ x, k }) => linhaBuild(`ok|${k}`, '◆', `${esc(x.slot)}: <b>${esc(x.n)}</b>${x.unico ? '<span class="selo">único</span>' : ''}${nivelTxt(x)}`, x.mods.length ? `procure ${esc(x.mods.join(', '))}` : '', !!b.ok[k])).join('')}</ol>`, falta.length > 8 ? `mais ${falta.length - 8} depois destas` : '', 'a base é o ideal; outra do mesmo tipo serve enquanto não acha');
+    if (g.dicas.length) h += cartao('c-pular c-dicas', '', 'DICAS', `<ul>${g.dicas.map((d) => `<li>${bn(d)}</li>`).join('')}</ul>`, '', `build de ${esc(BD.autor)}`);
+  }
+  mostrarBuild(h, animar);
 }
 
 // ---------- aba Preços (price check) ----------
@@ -1046,7 +1179,7 @@ function htmlMenu() {
     const cor = COR_RARIDADE[(precoAtual.item || {}).raridade] || 'normal';
     h += `<div class="mn-ultimo clic r-${cor}" data-menu="abrir:precos"><span>${esc(nomeItem(precoAtual))}</span><b>${esc(valorCurto(precoAtual))}</b></div>`;
   }
-  return `${h}<div class="mn-botoes"><span class="mn-bt clic" data-menu="abrir:precos">Preços</span><span class="mn-bt clic" data-menu="abrir:atos">Atos</span><span class="mn-bt clic" data-menu="teclas">Teclas</span></div>`;
+  return `${h}<div class="mn-botoes"><span class="mn-bt clic" data-menu="abrir:precos">Preços</span><span class="mn-bt clic" data-menu="abrir:atos">Atos</span><span class="mn-bt clic" data-menu="abrir:build">Build</span><span class="mn-bt clic" data-menu="teclas">Teclas</span></div>`;
 }
 function fecharMenu(noOlho) { // noOlho: o mouse está em cima do olho, que continua pegando o clique
   clearTimeout(menuTimer);
@@ -1238,6 +1371,8 @@ document.addEventListener('mouseup', (e) => {
   const mn = perto(e, '[data-menu]');
   if (mn) { acaoMenu(mn.dataset.menu); return; }
   if (perto(e, '[data-uso]')) { marcarUso(); return; }
+  const bd = perto(e, '[data-bd]');
+  if (bd) { acaoBuild(bd.dataset.bd); return; }
   const ab = perto(e, '[data-aba]');
   if (ab) { if (ab.dataset.aba !== aba) window.olho.botao(`aba:${ab.dataset.aba}`); return; }
   const barra = perto(e, '[data-barra]');
@@ -1268,8 +1403,10 @@ async function aplicar(d) {
   const antesArea = est.area;
   const antesNivel = est.nivel;
   est = { ...est, ...d };
-  if (ehPrint && d.prog) prog = { feitos: d.prog.feitos || {}, atual: d.prog.atual || {} };
+  if (ehPrint && d.prog) prog = { feitos: d.prog.feitos || {}, atual: d.prog.atual || {}, build: LB.limpar(d.prog.build) };
   else if (d.perso !== undefined) await carregarProg();
+  lerPassivas(d.tipo === 'passiva');
+  if (d.tipo === 'nivel') avisoNivel(antesNivel);
   if (d.tipo === 'area' && d.area !== antesArea) {
     previa = null;
     faltou = null; faltouIds = null;
@@ -1282,7 +1419,6 @@ async function aplicar(d) {
     ultimaChave = chave;
     return;
   }
-  // subir de nível não dá aviso: dica de árvore depende da build de cada um
   if (d.tipo === 'nome' || d.tipo === 'conquista' || d.tipo === 'perso') { render(false); return; }
   render(d.tipo === 'area');
 }
@@ -1354,6 +1490,7 @@ window.olho.inicio().then(async (s) => {
   modo = { mover: !!s.mover, compacto: !!s.compacto, recolhido: !!s.recolhido };
   est = { ...est, ...s };
   await carregarProg();
+  lerPassivas(false);
   render(true);
   if (!ehPrint) {
     if (s.primeira) {

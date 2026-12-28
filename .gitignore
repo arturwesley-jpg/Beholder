@@ -4,3 +4,4 @@ meus-dados/
 teste/
 *.log
 *.tmp
+builds/

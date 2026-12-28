@@ -79,6 +79,10 @@ Ele percebe em que área você entrou e mostra as tarefas na ordem, o caminho, c
   <img src="imagens/atos.png" alt="Guia da área com tarefas, caminho e chefe" width="400">
 </p>
 
+### Aba Build
+
+Escolha uma das 12 builds e o painel mostra, para o seu nível: a próxima passiva, as gemas, o que procurar em cada equipamento e, quando há, como jogar. As passivas são marcadas sozinhas, lidas do `Client.txt`. Gemas e equipamentos você marca com um clique, porque o jogo não registra isso. Os autores das builds estão nos [créditos](CREDITOS.md).
+
 ### Buscas salvas (regex) no clique do olho
 
 Clique no olho: abre um menu pequeno do lado dele. Guarde ali os textos que você usa na caixa de procurar do baú e da loja, cada um com um nome. Com a loja ou o baú aberto, clique no olho e na busca: ela entra na caixa de procurar na hora.

@@ -43,6 +43,25 @@ SOFTWARE.
 
 Escrito em português a partir do próprio jogo e destas fontes: poe2db, poe2wiki, ConquestCapped, pathofexile.gg, Output Lag, Overgear, RaidDex, poe2ref, Maxroll, Game8, Fextralife, Odealo, ExileCompanion, Exiles Base, games.gg, Sportskeeda, gamertagmythras, egamersworld, domistae, epiccarry, allthings.how, Polygon, GameSpot, TheGamer, Deltia's Gaming, timesaver.gg, wikily, orbwise, etalongame, showgamer e a live do HandsomeD.
 
+## Aba Build
+
+As árvores, gemas e itens vêm dos arquivos de Build Planner publicados por estes autores. As dicas foram escritas em português a partir dos guias e vídeos deles:
+
+- [Lich - ED Contagion](https://mobalytics.gg/poe-2/builds/chaos-dot-lich-starter-deadrabbit), de DEADRABB1T
+- [Andarilha Espiritual - Zoo de companheiros](https://mobalytics.gg/poe-2/builds/companion-huntress-league-starter), de imortilize
+- [Xamã - Urso](https://mobalytics.gg/poe-2/builds/bear-druid-build-league-starter-to-endgame), de Ronarray
+- [Mestre de Armas - Ciclone e Charged Slash](https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter), de Ronarray
+- [Tempesta - Spark e Comet](https://mobalytics.gg/poe-2/builds/animeprincess-stormweaver-sorc-league-starter), de animeprincess
+- [Ferreiro de Kitava - Balrog, urso de fogo](https://mobalytics.gg/poe-2/builds/balrog-fire-bear-smith), de Skadoosh
+- [Ferreiro de Kitava - Ciclone de fogo](https://mobalytics.gg/poe-2/builds/blazeworks-tv-fire-cyclone-smith-of-kitava), de BlazeworksTV
+- [Titã - Behemoth, Aftershock](https://mobalytics.gg/poe-2/builds/carnarius-behemoth-aftershock-armour-stacking-titan), de Carnarius
+- [Caçador de Bruxas - Permafrost SSF](https://mobalytics.gg/poe-2/builds/pohx-shatter-tactician), de Pohx
+- [Artista Marcial - Whirling Trinity](https://mobalytics.gg/poe-2/builds/martial-artist-monk-build-league-starter-to-endgame), de Ronarray
+- [Atiradora - Lightning Arrow](https://mobalytics.gg/poe-2/builds/lightning-arrow-farmer-fubgun), de Fubgun
+- [Infiltrador - Leveling](https://mobalytics.gg/poe-2/builds/shadow-league-starter-leveling-guide), de Fubgun
+
+Nomes de passivas, gemas e itens: [repoe-fork](https://repoe-fork.github.io/poe2/), com dados do jogo.
+
 ## Fontes de letra
 
 [Alegreya e Alegreya SC](https://github.com/huertatipografica/Alegreya), da Huerta Tipográfica, licença SIL Open Font License 1.1 (texto em `app/fontes/OFL.txt`).

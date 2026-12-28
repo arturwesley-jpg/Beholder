@@ -1,4 +1,4 @@
-// Olho de gato: overlay de campanha do Path of Exile 2.
+// Beholder: overlay de campanha do Path of Exile 2.
 // Lê o Client.txt (o log que o próprio jogo grava) para saber em que área você está, e o painel de
 // missões que aparece na tela (OCR do Windows, como um print) para saber o que você já fez.
 // Price check: você aperta Ctrl+C em cima de um item (o próprio jogo copia o texto do item) e ele mostra o preço,
@@ -23,11 +23,11 @@ const RAIZ = path.join(__dirname, '..');
 const ICONE = path.join(RAIZ, 'icone', 'olho.png');
 const lugares = require('./lugar');
 const LARGURA = 410;
-const PAGINA = 'https://github.com/lbfpalmieri/olho-de-gato/releases/latest';
-const TERMOS = 2; // versão dos termos de uso (TERMOS.md). Mudou o texto pra valer? Some 1: todo mundo vê e aceita de novo
-const TERMOS_EM = 'https://github.com/lbfpalmieri/olho-de-gato/blob/main/TERMOS.md';
+const PAGINA = 'https://github.com/arturwesley-jpg/olho-de-gato/releases';
+const TERMOS = 3; // versão dos termos de uso (TERMOS.md). Mudou o texto pra valer? Some 1: todo mundo vê e aceita de novo
+const TERMOS_EM = 'https://github.com/arturwesley-jpg/olho-de-gato/blob/main/TERMOS.md';
 const GERADOR = 'https://poe2.re/waystone'; // site da comunidade que monta o texto da busca
-const VERSOES = 'https://api.github.com/repos/lbfpalmieri/olho-de-gato/releases/latest';
+const VERSOES = 'https://api.github.com/repos/arturwesley-jpg/olho-de-gato/releases/latest';
 // programas do Windows pelo caminho inteiro (nunca um "powershell.exe" que esteja em outra pasta)
 const SYS32 = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
 const POWERSHELL = path.join(SYS32, 'WindowsPowerShell', 'v1.0', 'powershell.exe');
@@ -50,7 +50,7 @@ function pastaDados() {
   const opcoes = [];
   if (AMB.OLHO_DADOS) opcoes.push(path.resolve(AMB.OLHO_DADOS));
   if (!app.isPackaged) opcoes.push(path.join(RAIZ, 'meus-dados'));
-  else if (process.env.PORTABLE_EXECUTABLE_DIR) opcoes.push(path.join(process.env.PORTABLE_EXECUTABLE_DIR, 'Olho de Gato - dados'));
+  else if (process.env.PORTABLE_EXECUTABLE_DIR) opcoes.push(path.join(process.env.PORTABLE_EXECUTABLE_DIR, 'Beholder - dados'));
   opcoes.push(path.join(app.getPath('userData'), 'dados'));
   for (const d of opcoes) {
     try {
@@ -63,6 +63,13 @@ function pastaDados() {
   return opcoes[opcoes.length - 1];
 }
 const DADOS = pastaDados();
+// quem usava o Olho de Gato (a base deste programa) traz as configurações e as marcações, uma vez, sem mexer nas de lá
+if (app.isPackaged) {
+  const doOlho = process.env.PORTABLE_EXECUTABLE_DIR ? path.join(process.env.PORTABLE_EXECUTABLE_DIR, 'Olho de Gato - dados') : path.join(app.getPath('appData'), 'Olho de Gato', 'dados');
+  for (const f of ['config.json', 'progresso.json']) {
+    try { fs.copyFileSync(path.join(doOlho, f), path.join(DADOS, f), fs.constants.COPYFILE_EXCL); } catch {} // não tinha, ou já trouxe
+  }
+}
 const CACHE = path.join(DADOS, 'cache');
 const CFG = path.join(DADOS, 'config.json');
 const PROG = path.join(DADOS, 'progresso.json');
@@ -324,7 +331,7 @@ function iniciar() {
       const on = /PathOfExile/i.test(out || '');
       if (on !== jogoAberto) {
         jogoAberto = on; estado.jogo = on; enviar('jogo');
-        if (tray) tray.setToolTip(on ? 'Olho de Gato (PoE2)' : 'Olho de Gato: esperando o PoE2 abrir');
+        if (tray) tray.setToolTip(on ? 'Beholder (PoE2)' : 'Beholder: esperando o PoE2 abrir');
         if (on) {
           jogoAbriu();
           ocrIniciar(); // só abre o leitor (sem olhar a tela), pra responder rápido quando você apertar a tecla
@@ -620,7 +627,7 @@ function iniciar() {
 
   // ---------- o recado da atualização ----------
   // Um cartão grande no alto do jogo, uma vez só: aparece quando o jogo está na frente e fecha com um clique, com uma
-  // tecla do Olho de Gato ou depois de 60 s na tela. Trocou de janela, ele some e volta com o jogo.
+  // tecla do Beholder ou depois de 60 s na tela. Trocou de janela, ele some e volta com o jogo.
   const NOV_L = 720, NOV_A = 500;
   let novWin = null, novRelogio = null, novSeg = 0;
   function fecharNovidade() {
@@ -766,8 +773,8 @@ function iniciar() {
   let invSeg = null; // { itens, marcas: Map("col,lin" → preço do Ctrl+C) }
   let caixaDesde = 0; // a caixinha da busca detalhada está aberta desde quando (0 = fechada)
   let invWin = null;
-  const tmpFoto = path.join(os.tmpdir(), `olho-de-gato-inv-${process.pid}.raw`);
-  const tmpNum = path.join(os.tmpdir(), `olho-de-gato-num-${process.pid}.raw`);
+  const tmpFoto = path.join(os.tmpdir(), `beholder-inv-${process.pid}.raw`);
+  const tmpNum = path.join(os.tmpdir(), `beholder-num-${process.pid}.raw`);
   const b64 = (p) => Buffer.from(p, 'utf8').toString('base64'); // caminho com espaço ou acento chega inteiro no leitor
   function gradeTela() { // em pixels da tela
     const J = jogoPx();
@@ -1115,7 +1122,7 @@ function iniciar() {
     const c = lugares.caber(screen.getPrimaryDisplay().workArea, 480, 618);
     tecWin = new BrowserWindow({
       width: c.width, height: c.height, center: true, frame: false, resizable: false, maximizable: false, fullscreenable: false,
-      show: false, backgroundColor: '#17100a', icon: ICONE, title: 'Olho de Gato: teclas de atalho',
+      show: false, backgroundColor: '#17100a', icon: ICONE, title: 'Beholder: teclas de atalho',
       webPreferences: { ...PREF_ROTULOS, partition: 'teclas' },
     });
     encolher(tecWin, c.zoom);
@@ -1139,7 +1146,7 @@ function iniciar() {
     const c = lugares.caber(screen.getPrimaryDisplay().workArea, 620, 560);
     buscaWin = new BrowserWindow({
       width: c.width, height: c.height, center: true, frame: false, resizable: false, maximizable: false, fullscreenable: false,
-      show: false, backgroundColor: '#17100a', icon: ICONE, title: 'Olho de Gato: buscas salvas',
+      show: false, backgroundColor: '#17100a', icon: ICONE, title: 'Beholder: buscas salvas',
       webPreferences: { ...PREF_ROTULOS, partition: 'buscas' },
     });
     encolher(buscaWin, c.zoom);
@@ -1269,7 +1276,7 @@ function iniciar() {
 
   // ---------- versão nova ----------
   // Pergunta ao GitHub qual é a última versão. Tem uma mais nova? Aparece o cartão com o botão "Atualizar agora", e o
-  // Olho de Gato fica trancado (sem painel, sem teclas, sem preço) até atualizar. Pra não atrapalhar ninguém no meio de
+  // Beholder fica trancado (sem painel, sem teclas, sem preço) até atualizar. Pra não atrapalhar ninguém no meio de
   // uma luta, só tranca quando o programa abre, quando o jogo abre ou quando o jogo fecha; com o jogo rolando, só avisa.
   // Não conseguiu perguntar (sem internet, GitHub fora do ar) ou a versão nova veio incompleta: não tranca.
   const VERSOES_EM = AMB.OLHO_VERSOES || VERSOES;
@@ -1287,12 +1294,12 @@ function iniciar() {
     if (baixando) return true;
     let j;
     try {
-      const r = await net.fetch(VERSOES_EM, { headers: { 'User-Agent': 'OlhoDeGato', Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+      const r = await net.fetch(VERSOES_EM, { headers: { 'User-Agent': 'Beholder', Accept: 'application/vnd.github+json' }, cache: 'no-store' });
       if (!r.ok) return false;
       j = await r.json();
     } catch { return false; }
     ultimaVez = Date.now();
-    const n = atualizador.lerVersao(j, { atual: VERSAO, portatil: !!PORTATIL, base: AMB.OLHO_BAIXAR || atualizador.BASE });
+    const n = atualizador.lerVersao(j, { atual: VERSAO, portatil: !!PORTATIL, bases: AMB.OLHO_BAIXAR ? [AMB.OLHO_BAIXAR] : atualizador.BASES });
     if (!n || baixando) return true;
     const jaSabia = !!nova && nova.versao === n.versao && !!nova.arquivo === !!n.arquivo;
     nova = n;
@@ -1301,7 +1308,7 @@ function iniciar() {
     if (jaSabia || trancado) return true;
     mostrarAte = Math.max(mostrarAte, Date.now() + 30000);
     aplicarVisibilidade();
-    avisar(`Saiu a versão ${n.versao} do Olho de Gato.${n.motivo ? ` ${n.motivo}` : ''} Pra atualizar: botão direito no olho perto do relógio.`, 25000);
+    avisar(`Saiu a versão ${n.versao} do Beholder.${n.motivo ? ` ${n.motivo}` : ''} Pra atualizar: botão direito no olho perto do relógio.`, 25000);
     return true;
   }
   async function primeiraVersao() { // logo ao abrir; sem internet, tenta mais algumas vezes
@@ -1317,7 +1324,7 @@ function iniciar() {
   function verTermos() {
     if (!semAceite() || trancado) return;
     if (termosWin && !termosWin.isDestroyed()) { mostrarCartao(termosWin); return; }
-    termosWin = abrirCartao({ pagina: 'termos.html', titulo: 'Olho de Gato: termos de uso', larg: 640, alt: 750, aoFechar: (w) => { if (termosWin === w) termosWin = null; } });
+    termosWin = abrirCartao({ pagina: 'termos.html', titulo: 'Beholder: termos de uso', larg: 640, alt: 750, aoFechar: (w) => { if (termosWin === w) termosWin = null; } });
   }
   function fecharTermos() { if (termosWin && !termosWin.isDestroyed()) termosWin.destroy(); termosWin = null; }
   function aceitarTermos() {
@@ -1349,7 +1356,7 @@ function iniciar() {
   function verAtualizar() {
     if (MODO_PRINT) return;
     if (atuWin && !atuWin.isDestroyed()) { mostrarCartao(atuWin); return; }
-    atuWin = abrirCartao({ pagina: 'atualizar.html', titulo: 'Olho de Gato: versão nova', larg: 600, alt: 440, aoFechar: (w) => { if (atuWin === w) atuWin = null; } });
+    atuWin = abrirCartao({ pagina: 'atualizar.html', titulo: 'Beholder: versão nova', larg: 600, alt: 440, aoFechar: (w) => { if (atuWin === w) atuWin = null; } });
   }
   // os dois cartões que trancam o programa (versão nova e termos): no meio do monitor do jogo, ou do principal com o jogo fechado
   function mostrarCartao(w) { if (w.isDestroyed()) return; if (w.isMinimized()) w.restore(); w.showInactive(); w.setAlwaysOnTop(true, 'screen-saver'); }
@@ -1404,7 +1411,7 @@ function iniciar() {
     if (para) {
       delete cfg.atualizando; salvarCfg();
       if (atualizador.maior(para, VERSAO)) atuFase = { fase: 'erro', erro: 'a instalação não terminou.' };
-      else { const a = [`Pronto: Olho de Gato atualizado para a versão ${VERSAO}.`, 12000]; if (semAceite()) recado = a; else avisar(...a); }
+      else { const a = [`Pronto: Beholder atualizado para a versão ${VERSAO}.`, 12000]; if (semAceite()) recado = a; else avisar(...a); }
     }
     // portátil recém-atualizado: fica no lugar do arquivo de sempre assim que o antigo fechar
     const trocar = (vez) => {
@@ -1499,17 +1506,17 @@ function iniciar() {
         ...daVersao,
         { label: 'Baixar pela página…', click: () => shell.openExternal(PAGINA) },
         { type: 'separator' },
-        { label: `Olho de Gato ${VERSAO}`, enabled: false },
-        { label: 'Fechar o Olho de Gato', click: () => app.quit() },
+        { label: `Beholder ${VERSAO}`, enabled: false },
+        { label: 'Fechar o Beholder', click: () => app.quit() },
       ]));
       return;
     }
     if (semAceite()) {
       tray.setContextMenu(Menu.buildFromTemplate([
         { label: 'Ver os termos de uso', click: verTermos },
-        { label: `Olho de Gato ${VERSAO}`, enabled: false },
+        { label: `Beholder ${VERSAO}`, enabled: false },
         { type: 'separator' },
-        { label: 'Fechar o Olho de Gato', click: () => app.quit() },
+        { label: 'Fechar o Beholder', click: () => app.quit() },
       ]));
       return;
     }
@@ -1539,13 +1546,13 @@ function iniciar() {
       { label: 'Escolher o Client.txt do jogo…', click: escolherLog },
       { label: 'Voltar a janela pro canto', click: () => { delete cfg.x; delete cfg.y; delete cfg.painel; salvarCfg(); topoAberto = null; aplicarVisibilidade(); mandarModo(); } },
       { type: 'separator' },
-      { label: `Olho de Gato ${VERSAO}`, enabled: false },
-      { label: 'Fechar o Olho de Gato', click: () => app.quit() },
+      { label: `Beholder ${VERSAO}`, enabled: false },
+      { label: 'Fechar o Beholder', click: () => app.quit() },
     ]));
   }
 
   app.whenReady().then(() => {
-    if (process.platform === 'win32') app.setAppUserModelId('buzi.olhodegato');
+    if (process.platform === 'win32') app.setAppUserModelId('beholder.poe2');
     // as páginas do programa são arquivos dele mesmo: não navegam pra lugar nenhum, não abrem janela e não pedem
     // câmera, microfone ou localização
     app.on('web-contents-created', (_e, c) => {
@@ -1568,7 +1575,7 @@ function iniciar() {
       width: Math.round(LARGURA * tamanho()), height: 300, x: p.x, y: p.y,
       frame: false, transparent: true, resizable: false, alwaysOnTop: true,
       skipTaskbar: !MODO_PRINT, focusable: process.platform === 'linux' && !MODO_PRINT, hasShadow: false, show: false,
-      title: 'Olho de Gato', icon: ICONE, backgroundColor: '#00000000',
+      title: 'Beholder', icon: ICONE, backgroundColor: '#00000000',
       webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
     });
     win.setAlwaysOnTop(true, 'screen-saver');
@@ -1809,7 +1816,7 @@ function iniciar() {
 
     if (MODO_PRINT) return;
     tray = new Tray(nativeImage.createFromPath(ICONE).resize({ width: 16, height: 16 }));
-    tray.setToolTip('Olho de Gato (PoE2)');
+    tray.setToolTip('Beholder (PoE2)');
     tray.on('click', alternarVisivel);
     montarMenu();
 

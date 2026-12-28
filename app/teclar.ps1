@@ -1,4 +1,4 @@
-﻿# Olho de gato: põe a busca salva na caixa de procurar do jogo (baú ou loja), quando VOCÊ clica nela no olho.
+﻿# Beholder: põe a busca salva na caixa de procurar do jogo (baú ou loja), quando VOCÊ clica nela no olho.
 # É a única parte do programa que aperta tecla. Um clique seu = um pedido "buscar" = uma vez só: Ctrl+F (a caixa de
 # procurar do jogo), Ctrl+V (o texto que o programa acabou de copiar) e Enter. Não clica, não mexe o mouse, não repete e
 # não faz nada por tempo. Sem o PoE2 na frente, não aperta nada.

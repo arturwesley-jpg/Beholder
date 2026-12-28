@@ -1,4 +1,4 @@
-/* Olho de gato: a lógica do guia de build (o que pegar agora). Sem tela: quem desenha é o render.js.
+/* Beholder: a lógica do guia de build (o que pegar agora). Sem tela: quem desenha é o render.js.
    Só usa o que o jogo escreve no Client.txt (nível, área e passivas) e o que você marca. */
 (function (raiz) {
   const novo = () => ({ pas: {}, ate: '', ok: {}, etapa: null, qual: null });

@@ -1,4 +1,4 @@
-// Olho de gato: o reconhecimento das casas do inventário roda AQUI, numa thread separada (worker).
+// Beholder: o reconhecimento das casas do inventário roda AQUI, numa thread separada (worker).
 // Por quê: a janela do overlay deixa o clique passar pro jogo com um "gancho" do mouse do Windows, que roda na thread
 // principal do programa. Se a thread principal fica ocupada (comparar 60 casas com 583 ícones leva ~0,3 s), o
 // Windows espera o gancho e o MOUSE TRAVA. Aqui o trabalho pesado não atrapalha o mouse (21/12/2026).

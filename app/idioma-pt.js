@@ -1,4 +1,4 @@
-// Olho de gato: jogo em português.
+// Beholder: jogo em português.
 // O Ctrl+C no jogo em português copia o item com os textos em português, e o poe.ninja e a busca do trade usam os
 // nomes em inglês. Aqui os rótulos ("Classe do Item", "Raridade"...) viram os do inglês, pro resto do programa ler
 // igual; os nomes das bases, moedas e únicos vêm de dados/nomes-pt.json, e os mods do próprio site de trade em

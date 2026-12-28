@@ -1,5 +1,9 @@
 # Créditos
 
+## Olho de Gato, do Buzi
+
+O Beholder nasceu do [Olho de Gato](https://github.com/lbfpalmieri/olho-de-gato), criado pelo **Buzi**. São dele o guia dos Atos, os preços, a leitura da tela, o visual e o olho. Obrigado, Buzi.
+
 ## Path of Exile 2
 
 As molduras do painel, os ícones, os nomes e os textos do jogo pertencem à Grinding Gear Games.

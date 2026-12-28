@@ -2,7 +2,7 @@
 Order=b7d2f1a9-4c3e-4a8b-9d10-olhogato0001
 
 [b7d2f1a9-4c3e-4a8b-9d10-olhogato0001]
-Description=Olho de Gato overlay acima do jogo
+Description=Beholder overlay acima do jogo
 above=true
 aboverule=2
 abovestrict=false
@@ -18,6 +18,6 @@ skippagerrule=2
 skiptaskbar=true
 skiptaskbarrule=2
 types=1
-wmclass=olho-de-gato
+wmclass=beholder
 wmclasscomplete=false
 wmclassmatch=1

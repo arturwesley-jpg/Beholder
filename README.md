@@ -1,33 +1,23 @@
 <p align="center">
-  <img src="imagens/capa.png" alt="Olho de Gato: guia dos Atos e preço dos itens em cima do Path of Exile 2, em português" width="900">
+  <img src="imagens/capa.png" alt="Beholder: guia dos Atos, guia de build e preço dos itens em cima do Path of Exile 2, em português" width="900">
 </p>
 
 <p align="center">
-  Um olhinho que fica em cima do <b>Path of Exile 2</b>: mostra o que fazer em cada área dos Atos e quanto vale o seu item.<br>
+  Um olho que fica em cima do <b>Path of Exile 2</b> e separa o que importa do que não importa:<br>
+  o que fazer em cada área, o que pegar em cada nível da sua build e quanto vale o seu item.<br>
   Em português, de graça, sem cadastro e sem pedir senha.
 </p>
 
 <p align="center">
-  <a href="https://github.com/lbfpalmieri/olho-de-gato/releases/latest/download/Olho-de-Gato-Instalador.exe"><img src="imagens/baixar-instalador.png" alt="Baixar o instalador" width="380"></a>
-  &nbsp;
-  <a href="https://github.com/lbfpalmieri/olho-de-gato/releases/latest/download/Olho-de-Gato-Portatil.exe"><img src="imagens/baixar-portatil.png" alt="Baixar a versão portátil" width="380"></a>
+  <a href="https://github.com/arturwesley-jpg/olho-de-gato/releases"><b>Baixar o Beholder</b></a>
 </p>
 
-## ⚠️ Aviso: o que aconteceu com a versão 1.0
-
-O Olho de Gato nasceu de boa fé, pra facilitar o jogo de quem quisesse usar, de graça. Só que, quando eu publiquei a versão 1.0, eu não tinha feito uma pesquisa minuciosa sobre o que a GGG autoriza ou não em programas que ficam por cima do jogo (os overlays). A 1.0 lia a tela sozinha, várias vezes seguidas, e a regra permite uma leitura por tecla apertada.
-
-A comunidade avisou nos comentários do vídeo, eu fui ler a [política oficial da GGG](https://www.pathofexile.com/developer/docs) e pesquisar o assunto a fundo, e refiz essa parte. **Desde a versão 1.1.0, ele segue essa regra: só lê quando você aperta a tecla, uma vez por aperto.**
-
-- **Já tem o Olho de Gato? É só atualizar.** Não precisa desinstalar nada: abra o [instalador novo](https://github.com/lbfpalmieri/olho-de-gato/releases/latest) e ele troca a versão antiga sozinho, com as suas configurações. Só não use mais a 1.0. Da versão 1.2.0 em diante, [atualizar é um clique](https://github.com/lbfpalmieri/olho-de-gato#como-atualizar), dentro do próprio programa.
-- A GGG não aprova nenhum programa de terceiros, então ninguém pode prometer risco zero. Usar é uma decisão sua. Os detalhes estão em [E a regra da GGG?](https://github.com/lbfpalmieri/olho-de-gato#e-a-regra-da-ggg)
-
-Obrigado a todo mundo que avisou. 👊🏻
+O Beholder foi feito em cima do [Olho de Gato](https://github.com/lbfpalmieri/olho-de-gato), do **Buzi**. Daqui pra frente ele segue o próprio caminho: evolução do personagem e builds, sem perder o que o Olho de Gato já fazia.
 
 ## Como instalar
 
-1. Clique em **Baixar o instalador**, aqui em cima.
-2. Abra o arquivo `Olho-de-Gato-Instalador.exe` que caiu na pasta Downloads.
+1. Clique em **Baixar o Beholder**, aqui em cima, e escolha o **Instalador**.
+2. Abra o arquivo `Beholder-Instalador.exe` que caiu na pasta Downloads.
 3. Se o Windows mostrar uma tela azul dizendo que protegeu o computador, clique em **Mais informações** e depois em **Executar assim mesmo**. [Por que isso aparece?](#o-windows-avisou-que-o-programa-é-desconhecido)
 4. Pronto: ele instala sozinho, cria o ícone na área de trabalho e abre. Na primeira vez, leia os [termos de uso](TERMOS.md) e clique em **Li e aceito**.
 5. No jogo, deixe a tela em **Windowed Fullscreen** (Options › Graphics › Display Mode). Em tela cheia comum, nada consegue aparecer por cima do jogo.
@@ -36,13 +26,17 @@ Obrigado a todo mundo que avisou. 👊🏻
 
 ## Como atualizar
 
-**Da versão 1.2.0 em diante:** quando sai uma versão nova, aparece um aviso com o botão **Atualizar agora**. Clicou, ele baixa daqui, confere se o arquivo é o original, instala e abre de novo sozinho. As suas configurações e marcações continuam.
+Quando sai uma versão nova, aparece um aviso com o botão **Atualizar agora**. Clicou, ele baixa daqui, confere se o arquivo é o original, instala e abre de novo sozinho. As suas configurações e marcações continuam.
 
 Para ninguém ficar numa versão antiga sem saber, o programa só volta a funcionar depois de atualizar. Se a versão sair enquanto você joga, ele só avisa e deixa para pedir quando o jogo fechar ou abrir de novo.
 
-**Da 1.0 ou da 1.1 para a nova:** essa é a última vez na mão. Abra o [instalador novo](https://github.com/lbfpalmieri/olho-de-gato/releases/latest) por cima, sem desinstalar nada. Na versão portátil, troque o arquivo antigo pelo novo, na mesma pasta.
+**Vem do Olho de Gato?** Instale o Beholder: na primeira vez ele copia as suas configurações e marcações. Os dois ficam instalados lado a lado, então feche e desinstale o Olho de Gato para as teclas não brigarem.
 
 ## O que ele faz
+
+### Aba Build
+
+Escolha uma das 12 builds e o painel mostra, para o seu nível: a próxima passiva, as gemas, o que procurar em cada equipamento e, quando há, como jogar. As passivas são marcadas sozinhas, lidas do `Client.txt`. Gemas e equipamentos você marca com um clique, porque o jogo não registra isso. Os autores das builds estão nos [créditos](CREDITOS.md).
 
 ### Preço do item com Ctrl+C
 
@@ -79,15 +73,11 @@ Ele percebe em que área você entrou e mostra as tarefas na ordem, o caminho, c
   <img src="imagens/atos.png" alt="Guia da área com tarefas, caminho e chefe" width="400">
 </p>
 
-### Aba Build
-
-Escolha uma das 12 builds e o painel mostra, para o seu nível: a próxima passiva, as gemas, o que procurar em cada equipamento e, quando há, como jogar. As passivas são marcadas sozinhas, lidas do `Client.txt`. Gemas e equipamentos você marca com um clique, porque o jogo não registra isso. Os autores das builds estão nos [créditos](CREDITOS.md).
-
 ### Buscas salvas (regex) no clique do olho
 
 Clique no olho: abre um menu pequeno do lado dele. Guarde ali os textos que você usa na caixa de procurar do baú e da loja, cada um com um nome. Com a loja ou o baú aberto, clique no olho e na busca: ela entra na caixa de procurar na hora.
 
-O próprio jogo faz a busca. O Olho de Gato só cola o texto: **um clique seu, uma vez**. Se preferir, o texto fica copiado e você cola com Ctrl+V.
+O próprio jogo faz a busca. O Beholder só cola o texto: **um clique seu, uma vez**. Se preferir, o texto fica copiado e você cola com Ctrl+V.
 
 ### Moeda e base do jeito que você quiser
 
@@ -127,7 +117,7 @@ Não tem instalador: rode pelo código, com o jogo na Steam (Proton).
 
 1. Instale `python3`, `tesseract` (com o idioma inglês), `ImageMagick` e `xdotool`. Pra ler a tela: `spectacle` no KDE, ou `gpu-screen-recorder` no GNOME.
 2. Na pasta do projeto: `npm install` e depois `npx electron --ozone-platform=x11 .`
-3. No KDE, se o painel ficar atrás do jogo, importe `linux/olho-de-gato.kwinrules` em Configurações › Regras de janela.
+3. No KDE, se o painel ficar atrás do jogo, importe `linux/beholder.kwinrules` em Configurações › Regras de janela.
 
 O `--ozone-platform=x11` é preciso no Wayland: sem ele o painel não fica por cima do jogo nem recebe os atalhos.
 
@@ -144,7 +134,7 @@ npx electron --ozone-platform=x11 .
 ```
 
 - **Próximas vezes:** entre na pasta `olho-de-gato` e rode só a última linha. Deixe o terminal aberto enquanto joga.
-- **Atualizar:** feche o Olho de Gato e, na pasta dele, rode `git pull` e `npm install`.
+- **Atualizar:** feche o Beholder e, na pasta dele, rode `git pull` e `npm install`.
 - **Leitura da tela:** no KDE, confira se o Spectacle está instalado (`which spectacle`). No GNOME, confira o `gpu-screen-recorder`.
 - **Modo de jogo** (tela do Steam Deck): o painel não foi feito pra ele. Jogue pelo modo desktop.
 
@@ -162,11 +152,9 @@ O código inteiro está nesta página, para quem quiser conferir.
 
 ### E a regra da GGG?
 
-A [política da GGG para programas de terceiros](https://www.pathofexile.com/developer/docs) diz que a tela e a área de transferência só podem ser lidas **uma vez por tecla apertada**. A partir da versão 1.1.0, é assim que o Olho de Gato funciona: Ctrl+C, Ctrl+Shift+E e Ctrl+Shift+Q fazem uma leitura cada, segurar a tecla conta como um aperto só, e ele não lê a tela sozinho em nenhum momento.
+A [política da GGG para programas de terceiros](https://www.pathofexile.com/developer/docs) diz que a tela e a área de transferência só podem ser lidas **uma vez por tecla apertada**. É assim que o Beholder funciona: Ctrl+C, Ctrl+Shift+E e Ctrl+Shift+Q fazem uma leitura cada, segurar a tecla conta como um aperto só, e ele não lê a tela sozinho em nenhum momento.
 
-A mesma política diz que um macro tem que ser acionado por você, ter uma função só e fazer uma ação só no jogo. As buscas salvas (1.4.0) foram feitas assim: um clique seu cola um texto na caixa de procurar, que só destaca itens na sua tela. Outros programas conhecidos do jogo fazem do mesmo jeito, mas a GGG não publicou uma resposta sobre este caso. O programa vem sem nenhuma busca salva: só usa quem quiser.
-
-A versão 1.0 lia a tela várias vezes seguidas, o que não seguia essa regra. **Se você ainda usa a 1.0, atualize.**
+A mesma política diz que um macro tem que ser acionado por você, ter uma função só e fazer uma ação só no jogo. As buscas salvas foram feitas assim: um clique seu cola um texto na caixa de procurar, que só destaca itens na sua tela. Outros programas conhecidos do jogo fazem do mesmo jeito, mas a GGG não publicou uma resposta sobre este caso. O programa vem sem nenhuma busca salva: só usa quem quiser.
 
 A GGG não aprova nem recomenda nenhum programa de terceiros, e este não tem ligação com ela. Por isso ninguém pode prometer risco zero: o que dá para fazer é seguir a regra publicada sobre leitura, e é o que esta versão faz. Usar é por sua conta e risco, e o autor não se responsabiliza por nenhum tipo de banimento: está nos [termos de uso](TERMOS.md). A busca de preço usa os mesmos endereços do site de trade que os outros programas de preço usam; a GGG não oferece um endereço oficial para isso no PoE 2.
 
@@ -176,9 +164,9 @@ Os preços são uma estimativa pelo que está à venda, e em item raro ela erra 
 
 ### O Windows avisou que o programa é desconhecido
 
-O Windows mostra esse aviso para programas novos que não têm uma assinatura digital, que é paga. O navegador também pode dizer que o arquivo não é baixado com frequência: escolha **Manter**. Baixe sempre por esta página. Para conferir se o seu arquivo é igual ao original, compare o código SHA-256 que está na [página da versão](https://github.com/lbfpalmieri/olho-de-gato/releases/latest).
+O Windows mostra esse aviso para programas novos que não têm uma assinatura digital, que é paga. O navegador também pode dizer que o arquivo não é baixado com frequência: escolha **Manter**. Baixe sempre por esta página. Para conferir se o seu arquivo é igual ao original, compare o código SHA-256 que está na [página da versão](https://github.com/arturwesley-jpg/olho-de-gato/releases).
 
-Em alguns computadores com Windows 11, o **Controle Inteligente de Aplicativos** bloqueia sem dar a opção de continuar. Nesse caso o Olho de Gato não abre, e eu não recomendo desligar a proteção só por causa dele.
+Em alguns computadores com Windows 11, o **Controle Inteligente de Aplicativos** bloqueia sem dar a opção de continuar. Nesse caso o Beholder não abre, e eu não recomendo desligar a proteção só por causa dele.
 
 ### Abri e não apareceu nada
 
@@ -190,18 +178,18 @@ Clique com o botão direito no olho perto do relógio, escolha **Escolher o Clie
 
 ### O preço demora ou não vem
 
-O site de trade limita quantas buscas cada pessoa pode fazer. O Olho de Gato espera a vez dele para você não ser bloqueado. Se nada parecido estiver à venda, abra a busca detalhada e desligue alguns mods.
+O site de trade limita quantas buscas cada pessoa pode fazer. O Beholder espera a vez dele para você não ser bloqueado. Se nada parecido estiver à venda, abra a busca detalhada e desligue alguns mods.
 
 ### Como desinstalar
 
-Configurações do Windows › Aplicativos › **Olho de Gato** › Desinstalar. As suas marcações ficam guardadas para o caso de você voltar; para apagar tudo, exclua também a pasta `%APPDATA%\Olho de Gato`. Na versão portátil, é só apagar o arquivo e a pasta que ele criou ao lado.
+Configurações do Windows › Aplicativos › **Beholder** › Desinstalar. As suas marcações ficam guardadas para o caso de você voltar; para apagar tudo, exclua também a pasta `%APPDATA%\Beholder`. Na versão portátil, é só apagar o arquivo e a pasta que ele criou ao lado.
 
 ### Achei um erro
 
-Conte em [Issues](https://github.com/lbfpalmieri/olho-de-gato/issues), com o que você estava fazendo. Se mandar print, tape o nome do seu personagem e o chat.
+Conte em [Issues](https://github.com/arturwesley-jpg/olho-de-gato/issues), com o que você estava fazendo. Se mandar print, tape o nome do seu personagem e o chat.
 
 ## Créditos e licença
 
-Feito pelo Buzi. Fontes dos guias, dos preços e das bibliotecas em [CREDITOS.md](CREDITOS.md). Pode baixar e usar de graça, dentro dos [termos de uso](TERMOS.md); para vender ou republicar, veja [LICENCA.md](LICENCA.md).
+Feito por arturwesley-jpg e saironbusatto, em cima do [Olho de Gato](https://github.com/lbfpalmieri/olho-de-gato), do Buzi. Fontes dos guias, dos preços e das bibliotecas em [CREDITOS.md](CREDITOS.md). Pode baixar e usar de graça, dentro dos [termos de uso](TERMOS.md); para vender ou republicar, veja [LICENCA.md](LICENCA.md).
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

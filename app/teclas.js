@@ -4,7 +4,7 @@
 const ACOES = [
   { id: 'precos', nome: 'Preços na tela', sobre: 'inventário, Expedição e Ritual', padrao: 'Control+Shift+E' },
   { id: 'missoes', nome: 'Ler as missões', sobre: 'marca o guia da campanha', padrao: 'Control+Shift+Q' },
-  { id: 'mostrar', nome: 'Esconder ou mostrar', sobre: 'o Olho de Gato inteiro', padrao: 'Control+Shift+O' },
+  { id: 'mostrar', nome: 'Esconder ou mostrar', sobre: 'o Beholder inteiro', padrao: 'Control+Shift+O' },
   { id: 'mover', nome: 'Mover a janela', sobre: 'solta e trava de novo', padrao: 'Control+Shift+M' },
   { id: 'compacto', nome: 'Modo compacto', sobre: 'liga e desliga', padrao: 'Control+Shift+C' },
   { id: 'anterior', nome: 'Área anterior', sobre: 'do guia', padrao: 'Control+Shift+Left' },

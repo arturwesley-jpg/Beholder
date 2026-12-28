@@ -1,4 +1,4 @@
-﻿# Olho de gato: avisa quando alguma coisa é copiada (o Ctrl+C no item do jogo), SEM abrir a área de transferência,
+﻿# Beholder: avisa quando alguma coisa é copiada (o Ctrl+C no item do jogo), SEM abrir a área de transferência,
 # e diz se o jogo está na frente e onde a janela dele está.
 # Por quê: ler o texto copiado a toda hora é "abrir" a área de transferência. Se o jogo tenta copiar o item exatamente
 # nessa hora, o Ctrl+C dele falha. Aqui só se olha o "contador de cópias" do Windows (GetClipboardSequenceNumber), que

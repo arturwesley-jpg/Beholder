@@ -1,4 +1,4 @@
-// Olho de gato: lê PNG simples (8 bits, RGB ou RGBA, sem entrelaçamento) sem biblioteca de fora.
+// Beholder: lê PNG simples (8 bits, RGB ou RGBA, sem entrelaçamento) sem biblioteca de fora.
 // Serve pros ícones do site oficial (64x64 RGBA) e pros prints de teste. Devolve { w, h, px } com px em RGBA.
 'use strict';
 const zlib = require('zlib');

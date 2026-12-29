@@ -942,7 +942,7 @@ function iniciar() {
     if (r && !(invSeg && invSeg.marcas.has(c.chave))) return;
     const rar = r && r.item && r.item.raridade;
     if (!invSeg) invSeg = { itens: [], marcas: new Map() };
-    invSeg.marcas.set(c.chave, { col: c.col, lin: c.lin, ...p, nome: r && r.item ? r.item.nomeEn || r.item.nome : '', aj: ajusteDaBusca(r), raridade: rar === 'Unique' ? 'unico' : rar === 'Rare' ? 'raro' : rar === 'Magic' ? 'magico' : rar === 'Normal' ? 'normal' : '' });
+    invSeg.marcas.set(c.chave, { col: c.col, lin: c.lin, ...p, em: Date.now(), nome: r && r.item ? r.item.nomeEn || r.item.nome : '', aj: ajusteDaBusca(r), raridade: rar === 'Unique' ? 'unico' : rar === 'Rare' ? 'raro' : rar === 'Magic' ? 'magico' : rar === 'Normal' ? 'normal' : '' });
     mostrarInv(g);
   }
   function desmarcarCasa(mouse) {

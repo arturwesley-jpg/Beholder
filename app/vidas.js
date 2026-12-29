@@ -9,7 +9,7 @@
 const TEMPOS = {
   lista: { minimo: 1500, saiu: 200, andaFora: 120, andaDentro: 300, fora: 4000, dentro: 6000, preco: 0 }, // Expedição
   ritual: { minimo: 1500, saiu: 200, andaFora: 120, andaDentro: 300, fora: 4000, dentro: 7000, preco: 0 },
-  inv: { minimo: 2000, saiu: 500, andaFora: 120, andaDentro: Infinity, fora: 4000, dentro: 8000, preco: 4000 },
+  inv: { minimo: 2000, saiu: 500, andaFora: 120, andaDentro: Infinity, fora: 4000, dentro: 8000, preco: 60000 }, // preco: o "…" do Ctrl+C aguenta a espera do limite do trade (janela de 10s+)
 };
 const ESPERA = 4000; // depois que a busca detalhada fechou, ainda fica isso
 const JANELA = 1000; // o "último segundo" do mouse
